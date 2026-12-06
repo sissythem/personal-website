@@ -12,11 +12,11 @@ In my [previous post](/writing/ai-code-review-bottleneck) I described a tiered r
 
 Simon Willison describes the [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): an agent that has access to private data, reads untrusted content and can communicate externally can be made to leak that data. A reviewer fits this closely. The pull request is untrusted content, often written by an agent working from other untrusted content, the agent holds an API key, and approving or merging is an external action. The design therefore starts from the assumption that the model will, at some point, be talked into something, and tries to make sure that this does not matter.
 
-## What the system has to guarantee
+## What the system has to do
 
 The requirements are few, and they come in two groups. A pull request that is risky must never merge without a person reading it, and the model must not be able to change that, whatever the pull request says. In addition, a review that fails in any way must leave the pull request exactly where it was, waiting for a person.
 
-The tool is not required to catch every bug, and it is not required to resist a determined attacker. The first can be improved over time, while the second is not achievable with a model in the loop, as I explain in the last section. What can be guaranteed is the blast radius: what a successful attack gains.
+Catching every bug is not one of the requirements, since that part can keep improving. What has to be right from the start is what happens around the review: what the model is allowed to touch, and what a failed or doubtful review leaves behind.
 
 ## The model proposes and code decides
 
@@ -76,17 +76,11 @@ The decisions that matter most, such as when a pull request counts as simple or 
 
 As a result, a complete run is tested against in-memory fakes, and each fake is checked by pyright against the protocol it implements. This matters beyond style. The code that decides what is allowed to happen is the code an attacker would target, so it should be the easiest part to read and the cheapest to test exhaustively, with decisions covered by tables of cases.
 
-## Where the design stops
-
-No defence against prompt injection is complete while a model reads untrusted text, so the design does not depend on one. The scan and the classifier reduce how often an attack gets through, whereas the other decisions limit what it gains: the review job holds no write token, its key is dedicated and cheap to rotate, a complex pull request is never merged automatically, and a person is always the last step for anything risky. As a result, a successful attack costs a missed finding and not a merge of risky code.
-
-What remains is trust in whoever controls the base branch, since they control the configuration and the tool itself. That is the same trust any repository already places in its maintainers, and the tool does not try to remove it.
-
 <div class="callout">
 
 ## So, can a model be trusted to approve?
 
-I no longer think of this as a question about the model. A better reviewer finds more bugs, yet it does not make the approval safer, since a model that is correct 99 times and talked into a mistake once is still talked into it. What makes the approval safe is the part around the model: what it holds, what it can be told, and what happens when it fails. For this reason, the rule I would apply to any tool that acts on a model's output is to give the model nothing that I would not give to the author of the pull request.
+I started out thinking the hard part would be the quality of the review, yet most of the work went into what the reviewer is allowed to do. A better model finds more bugs, however it can still be talked into a mistake, and what that mistake costs depends on what it holds at the time. For that reason, the rule I would take to any tool acting on a model's output is to give the model nothing that I would not give to the author of the pull request.
 
 </div>
 
