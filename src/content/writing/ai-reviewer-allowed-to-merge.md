@@ -48,10 +48,6 @@ The cost is a conservative tool. Some small and harmless changes follow the care
 
 Several smaller decisions follow from the assumption that the author of a pull request may be an adversary.
 
-### Configuration comes from the base branch
-
-If a pull request could edit `.github/tiered-review.yml`, it could raise its own mode or loosen its own rules. The configuration is therefore read from the base branch, so that a change to it takes effect only after it has been reviewed and merged.
-
 ### Injection is checked twice
 
 A deterministic scan reads the title, the description and the added lines, looking for instruction overrides, directives aimed at the reviewer, chat-template markers and hidden Unicode, after the text has been normalised. In addition, the classifier answers its own question about whether the text addresses an AI reviewer, and either check is enough to withhold the approval. Since a hit costs only a review by an engineer, the rules are tuned towards catching, and the false positives are known: a test that quotes a complete injection phrase is a hit by design, as are zero-width joiners in emoji and pull requests that edit prompts for an AI product.
@@ -76,6 +72,17 @@ Each failure path was chosen to end with an engineer rather than with an approva
 
 Reviews are also incremental, since reviewing everything again on every push would increase the cost and repeat comments that were already made. A rebase with an unchanged diff, recognised by its `git patch-id`, carries the earlier outcome over without calling the model, new commits on a reviewed head are reviewed on their own, and a rewritten history receives a full review. Carrying an outcome over risks reusing a stale one, which is what the marker check and the pinned head guard against.
 
+## Staged adoption in a repository
+
+Each repository that uses the tool configures it in its own `.github/tiered-review.yml`, which sets the mode, the thresholds, the models and any additional path rules. The mode determines how far the tool is allowed to act, and each mode includes everything permitted by the previous ones:
+
+- `shadow`: the triage and the outcome the tool would have chosen are written to the job summary only
+- `comment`: the walkthrough and the findings are also posted on the pull request
+- `approve`: the tool may also approve
+- `automerge`: the tool may also enable auto-merge on simple pull requests
+
+A repository without the file runs in `shadow` mode, so that the tool is introduced by observation before it is given any authority, and an engineer then decides when to move to the next mode. This decision is made outside the pull request under review: the configuration is read from the base branch, which means that a change to it takes effect only after it has been reviewed and merged. The practical steps are described in the [setup](https://github.com/sissythem/tiered-review/blob/main/docs/setup.md) and [configuration](https://github.com/sissythem/tiered-review/blob/main/docs/configuration.md) guides.
+
 ## Keeping the decisions testable
 
 The decisions that matter most, such as when a pull request counts as simple or when an approval is withheld, are implemented in a core that performs no I/O. For instance, the tier is a pure function over frozen models, and its tests are a table of cases. Each external dependency (GitHub, the classifier, the agent) sits behind a single-method `Protocol`, which an adapter implements while translating library errors into the project's own.
@@ -92,7 +99,7 @@ I started out expecting the hard part to be the quality of the review, yet most 
 
 ## References
 
-- [tiered-review](https://github.com/sissythem/tiered-review), with its [architecture](https://github.com/sissythem/tiered-review/blob/main/docs/architecture.md) document
+- [tiered-review](https://github.com/sissythem/tiered-review), with its [architecture](https://github.com/sissythem/tiered-review/blob/main/docs/architecture.md), [setup](https://github.com/sissythem/tiered-review/blob/main/docs/setup.md) and [configuration](https://github.com/sissythem/tiered-review/blob/main/docs/configuration.md) documents
 - [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison
 - [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic/), Anthropic
 - [Introducing System One models and Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev), TypeSafe
