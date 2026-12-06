@@ -12,9 +12,9 @@ In my [previous post](/writing/ai-code-review-bottleneck) I described a tiered r
 
 Simon Willison calls the combination the [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): an agent that reads untrusted content, has access to private data and can communicate externally can be made to leak that data. A naive reviewer fits it closely. The pull request is the untrusted content, the agent holds an API key, and approving or merging reaches outside the agent. I therefore started from the assumption that the model will sooner or later be talked into something, and designed the tool so that this matters as little as possible.
 
-## What the tool has to do
+## The responsibilities of an AI reviewer
 
-Two requirements shaped most of the design. A risky pull request should never be merged without a person reading it, whatever the model has been told. And a review that fails, for any reason, has to leave the pull request where it was, waiting for a person. Catching every bug is not on the list, since that can keep improving, so both requirements are about what happens around the review.
+Two core requirements shaped most of the design. First, a risky or complex pull request must never be merged automatically: the AI may review it and even approve it, yet the decision to involve another engineer remains with the author. Second, a review that fails, for whatever reason, has to leave the pull request exactly as it was, waiting for an engineer to review it. Catching every bug is deliberately not among the requirements, since the quality of the review can keep improving, whereas these two concern what happens around it.
 
 ## The model proposes and code decides
 
