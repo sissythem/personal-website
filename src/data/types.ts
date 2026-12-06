@@ -40,6 +40,19 @@ export interface Job {
   readonly stack: readonly string[];
 }
 
+/** An open-source repository of mine, shown in the Open source section. */
+export interface Project {
+  readonly name: string;
+  readonly url: string;
+  /** The main language, as GitHub reports it. */
+  readonly language: string;
+  /** The licence, as its SPDX identifier. */
+  readonly licence: string;
+  readonly summary: string;
+  /** Further links, such as the latest release or an article about the project. */
+  readonly links: readonly SocialLink[];
+}
+
 export interface Publication {
   readonly title: string;
   readonly authors: string;

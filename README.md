@@ -22,7 +22,7 @@
 
 A fast, static personal site with a CV and a writing section. It's built with [Astro](https://astro.build/) and TypeScript, ships almost no JavaScript, and deploys to GitHub Pages on every push to `main`.
 
-- **About and experience**: profile, bio, roles, technologies, education and publications, all driven by typed data files
+- **About and experience**: profile, bio, roles, technologies, education, open-source projects and publications, all driven by typed data files
 - **Writing**: Markdown articles with tags, reading times, drafts and an RSS feed
 - **SEO-ready**: canonical URLs, Open Graph tags and meta descriptions on every page
 - **Link previews**: every article has its own 1200×627 preview image, so links render with an image on LinkedIn, Slack and X. It's the article's cover if it has one, otherwise a card generated at build time with an accent colour and pattern picked from the slug (`/writing/<slug>/og.png`, plus `/og.png` for the rest of the site)
@@ -55,7 +55,7 @@ Open <http://localhost:4321>. The dev server reloads on save and includes draft 
 ├── public/                        # Static files copied as-is (favicon, CNAME)
 └── src/
     ├── assets/                    # Optimised images (avatar)
-    ├── components/                # About, Experience, Publications, PostList…
+    ├── components/                # About, Experience, Projects, Publications, PostList…
     ├── content/writing/           # Markdown articles
     ├── data/                      # Profile and experience content
     ├── layouts/Base.astro         # Shared HTML shell, meta tags, fonts
@@ -69,7 +69,7 @@ All content lives in plain data files, so there's no need to touch the component
 
 | What                                                          | Where                     |
 | ------------------------------------------------------------- | ------------------------- |
-| Name, bio, social links, interests, education, publications   | `src/data/profile.ts`     |
+| Name, bio, social links, interests, education, projects, publications | `src/data/profile.ts` |
 | Roles, bullets and technologies                               | `src/data/experience.ts`  |
 | Profile photo                                                 | `src/assets/avatar.jpg`   |
 | Colours, fonts, spacing                                       | `src/styles/global.css`   |

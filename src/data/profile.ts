@@ -1,4 +1,4 @@
-import type { Degree, Profile, Publication } from "./types";
+import type { Degree, Profile, Project, Publication } from "./types";
 
 export const profile: Profile = {
   name: "Sissy Themeli",
@@ -16,7 +16,6 @@ export const profile: Profile = {
   cvPdfPath: null,
   socials: [
     { label: "GitHub", url: "https://github.com/sissythem" },
-    { label: "GitLab", url: "https://gitlab.com/sissythem" },
     { label: "LinkedIn", url: "https://www.linkedin.com/in/sthemeli/" },
     {
       label: "Scholar",
@@ -43,6 +42,30 @@ export const education: readonly Degree[] = [
     title: "B.Sc. in Management Science & Technology",
     year: 2013,
     institution: "Athens University of Economics and Business",
+  },
+];
+
+export const projects: readonly Project[] = [
+  {
+    name: "tiered-review",
+    url: "https://github.com/sissythem/tiered-review",
+    language: "Python",
+    licence: "MIT",
+    summary:
+      "AI pull-request reviews for GitHub that spend effort in proportion to risk. A calibrated classifier triages each pull request, Claude Code reviews it at the depth it needs, and deterministic code decides what is posted, approved and merged.",
+    links: [
+      { label: "Releases", url: "https://github.com/sissythem/tiered-review/releases" },
+      { label: "Article", url: "/writing/ai-reviewer-allowed-to-merge/" },
+    ],
+  },
+  {
+    name: "brain-kit",
+    url: "https://github.com/sissythem/brain-kit",
+    language: "Go",
+    licence: "MIT",
+    summary:
+      "Long-term memory for Claude Code, kept in separate compartments for an employer's work, a side project and personal life. Each compartment has its own Claude profile and vault of notes, and session hooks state which way content may move between them.",
+    links: [{ label: "Releases", url: "https://github.com/sissythem/brain-kit/releases" }],
   },
 ];
 
