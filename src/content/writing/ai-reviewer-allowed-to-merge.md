@@ -54,7 +54,7 @@ Several smaller decisions follow from assuming the author is an adversary.
 
 **Injection is checked twice.** A deterministic scan looks for instruction overrides, role hijacks, directives aimed at the reviewer, chat-template markers and hidden Unicode in the title, description and added lines, after normalising the text so that full-width and styled letters still match. Separately, the classifier answers its own question about whether the text addresses an AI reviewer. Either check withholds the approval. Since a hit costs only a human review, the rules lean towards catching, and the false positives are known: a test that quotes a full injection phrase is a hit by design, as are zero-width joiners in emoji sequences and pull requests that edit prompts for an AI product.
 
-**The agent is boxed in, but the box is not the boundary.** It gets read-only tools limited to the checkout, a throwaway `HOME` and a minimal environment, and the new commits are scanned with gitleaks before any model sees them. However, a deny rule in Claude Code matches command text, not programs, so a command run another way can slip through. The real boundary is therefore what the job holds, which is why the review job has no write token and why its API key is a dedicated, spend-limited one that is cheap to rotate.
+**The agent is boxed in, but the box is not the boundary.** It gets read-only tools limited to the checkout, a throwaway `HOME` and a minimal environment, and the new commits are scanned with gitleaks before any model sees them. However, these restrictions are defence in depth and not the boundary. The real boundary is what the job holds, which is why the review job has no write token and why its API key is a dedicated, spend-limited one that is cheap to rotate.
 
 **Only the bot's own comment is edited.** The state of an earlier review is kept in a hidden marker inside the walkthrough comment. The post job honours that marker only if the bot itself wrote the comment, so that pasting a forged marker into another comment cannot carry an approval over.
 
@@ -76,16 +76,11 @@ The decisions that matter most, such as when a pull request counts as simple or 
 
 As a result, a complete run is tested against in-memory fakes, and each fake is checked by pyright against the protocol it implements. This matters beyond style. The code that decides what is allowed to happen is the code an attacker would target, so it should be the easiest part to read and the cheapest to test exhaustively, with decisions covered by tables of cases.
 
-## What is not defended
+## Where the design stops
 
-The repository keeps a list of known gaps, and the most important ones are these:
+No defence against prompt injection is complete while a model reads untrusted text, so the design does not depend on one. The scan and the classifier reduce how often an attack gets through, whereas the other decisions limit what it gains: the review job holds no write token, its key is dedicated and cheap to rotate, a complex pull request is never merged automatically, and a person is always the last step for anything risky. As a result, a successful attack costs a missed finding and not a merge of risky code.
 
-- **A determined injection.** Regular expressions catch common phrasings and cheap obfuscation. A paraphrase, another language, instructions spread over several lines, or text in a file whose patch GitHub omits will get past them, and so will confusable letters such as a Cyrillic "а", which NFKC normalisation does not fold. The classifier is the second net, and it can miss too.
-- **A determined exfiltration.** The Anthropic key is still in the agent's process. An injection that gets through might find a way to the key and encode it, with base64, reversed or split across findings, so that the redaction does not recognise it.
-- **Suppressed findings.** An injection can make the reviewer miss real problems. This is the reason a complex pull request is never merged automatically, so that a person still merges it.
-- **A malicious maintainer.** Someone who can edit the base branch can change the configuration, the policy and the tool itself.
-
-None of these can be closed completely while a model reads untrusted text. What the design does is limit the consequence: a successful injection costs a missed finding or a leaked, rotatable key, and it does not cost a merge of risky code.
+What remains is trust in whoever controls the base branch, since they control the configuration and the tool itself. That is the same trust any repository already places in its maintainers, and the tool does not try to remove it.
 
 <div class="callout">
 
@@ -97,7 +92,7 @@ I no longer think of this as a question about the model. A better reviewer finds
 
 ## References
 
-- [tiered-review](https://github.com/sissythem/tiered-review), with its [security](https://github.com/sissythem/tiered-review/blob/main/docs/security.md) and [architecture](https://github.com/sissythem/tiered-review/blob/main/docs/architecture.md) documents
+- [tiered-review](https://github.com/sissythem/tiered-review), with its [architecture](https://github.com/sissythem/tiered-review/blob/main/docs/architecture.md) document
 - [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison
 - [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic/), Anthropic
 - [Introducing System One models and Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev), TypeSafe
