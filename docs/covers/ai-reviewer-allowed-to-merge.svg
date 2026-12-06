@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627" font-family="Inter">
+  <!-- Cover for "Building an AI reviewer that is allowed to merge". Render with docs/covers/README.md. -->
+  <defs>
+    <g id="pass">
+      <circle r="12" fill="#2dd4bf"/>
+      <path d="M-6 0 l4.5 4.5 l8 -9" fill="none" stroke="#121214" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="deny">
+      <circle r="12" fill="#fbbf24"/>
+      <path d="M-5 -5 L5 5 M5 -5 L-5 5" fill="none" stroke="#121214" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="627" fill="#121214"/>
+  <rect width="1200" height="8" fill="#a78bfa"/>
+  <line x1="600" y1="72" x2="600" y2="570" stroke="#2b2b32" stroke-width="2"/>
+
+  <!-- Review job: the model proposes -->
+  <text x="64" y="100" font-size="17" font-weight="600" letter-spacing="2" fill="#a78bfa">REVIEW JOB</text>
+  <text x="64" y="144" font-size="34" font-weight="700" letter-spacing="-0.6" fill="#ececf1">The model proposes</text>
+
+  <rect x="64" y="186" width="230" height="58" rx="12" fill="#a78bfa"/>
+  <text x="179" y="222" font-size="20" font-weight="700" text-anchor="middle" fill="#17121f">Claude Code</text>
+
+  <g font-size="18" fill="#ececf1">
+    <use href="#pass" x="76" y="330"/><text x="104" y="336">reads the whole checkout</text>
+    <use href="#deny" x="76" y="380"/><text x="104" y="386">holds no write token</text>
+    <use href="#deny" x="76" y="430"/><text x="104" y="436">cannot approve or merge</text>
+  </g>
+
+  <!-- Findings cross from one job to the other -->
+  <path d="M300 215 L628 215" stroke="#a78bfa" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="464" y="200" font-size="16" font-weight="600" text-anchor="middle" fill="#9a9aa6">findings</text>
+
+  <!-- Post job: code decides -->
+  <text x="640" y="100" font-size="17" font-weight="600" letter-spacing="2" fill="#2dd4bf">POST JOB</text>
+  <text x="640" y="144" font-size="34" font-weight="700" letter-spacing="-0.6" fill="#ececf1">Code decides</text>
+
+  <rect x="640" y="186" width="230" height="58" rx="12" fill="#1b1b1f" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="755" y="222" font-size="20" font-weight="600" text-anchor="middle" fill="#ececf1">plain code</text>
+
+  <g font-size="18" fill="#ececf1">
+    <use href="#pass" x="652" y="330"/><text x="680" y="336">checks every finding against the diff</text>
+    <use href="#pass" x="652" y="380"/><text x="680" y="386">withholds approval on any doubt</text>
+    <use href="#pass" x="652" y="430"/><text x="680" y="436">holds the only write token</text>
+  </g>
+
+  <text x="64" y="528" font-size="19" fill="#9a9aa6">The model never makes a decision.</text>
+  <text x="640" y="528" font-size="19" fill="#9a9aa6">Everything after the review is code</text>
+  <text x="640" y="554" font-size="19" fill="#9a9aa6">that can be read and tested.</text>
+</svg>
