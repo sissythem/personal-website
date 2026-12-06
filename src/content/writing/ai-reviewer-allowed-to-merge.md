@@ -1,6 +1,6 @@
 ---
 title: Building an AI reviewer that is allowed to merge
-description: A reviewer that can approve and merge pull requests is an attack surface. This is how I designed tiered-review for GitHub so that the model proposes findings and plain code holds all the power.
+description: tiered-review is the open source GitHub version of my tiered AI code review. This is how it is built so that the model only proposes findings, while plain code decides what happens to them.
 pubDate: 2026-12-06
 tags: [code-review, ai-agents, security, python]
 draft: false
@@ -8,79 +8,85 @@ cover: ../../assets/covers/ai-reviewer-allowed-to-merge.png
 coverAlt: "Two jobs side by side: the review job runs Claude Code, which reads the whole checkout but holds no write token and cannot approve or merge, and passes findings to the post job, where plain code checks every finding against the diff, withholds approval on any doubt and holds the only write token."
 ---
 
-In my [previous post](/writing/ai-code-review-bottleneck) I described a tiered review, in which an AI reviews every merge request and people read only the ones that need them. I have since built an open source version for GitHub, called [tiered-review](https://github.com/sissythem/tiered-review). Most of its design has little to do with reviewing. A model that reads a diff and comments on it is a solved problem, whereas a model whose review can approve and merge a change is a different one, because whoever controls the text it reads controls the merge button.
+In my [previous post](/writing/ai-code-review-bottleneck) I described a tiered review, in which an AI reviews every merge request and people read only the ones that need them. Since then, I have built an open source version for GitHub, called [tiered-review](https://github.com/sissythem/tiered-review), and most of the work turned out to have little to do with the review itself. A coding agent already reads a diff and comments on it well enough. Letting its answer approve and merge a change is different, since the diff was written by somebody else, and often by an agent working from text written by somebody else.
 
-Simon Willison describes the [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): an agent that has access to private data, reads untrusted content and can communicate externally can be made to leak that data. A reviewer fits this closely. The pull request is untrusted content, often written by an agent working from other untrusted content, the agent holds an API key, and approving or merging is an external action. The design therefore starts from the assumption that the model will, at some point, be talked into something, and tries to make sure that this does not matter.
+Simon Willison calls the combination the [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/): an agent that reads untrusted content, has access to private data and can communicate externally can be made to leak that data. A naive reviewer fits it closely. The pull request is the untrusted content, the agent holds an API key, and approving or merging reaches outside the agent. I therefore started from the assumption that the model will sooner or later be talked into something, and designed the tool so that this matters as little as possible.
 
-## What the system has to do
+## What the tool has to do
 
-The requirements are few, and they come in two groups. A pull request that is risky must never merge without a person reading it, and the model must not be able to change that, whatever the pull request says. In addition, a review that fails in any way must leave the pull request exactly where it was, waiting for a person.
-
-Catching every bug is not one of the requirements, since that part can keep improving. What has to be right from the start is what happens around the review: what the model is allowed to touch, and what a failed or doubtful review leaves behind.
+Two requirements shaped most of the design. A risky pull request should never be merged without a person reading it, whatever the model has been told. And a review that fails, for any reason, has to leave the pull request where it was, waiting for a person. Catching every bug is not on the list, since that can keep improving, so both requirements are about what happens around the review.
 
 ## The model proposes and code decides
 
-The central decision is that the model never makes one. It reads the code and returns findings, while everything that follows is done by code that can be read and tested: validating the findings, deciding the outcome, and writing to GitHub.
+As a result, the model is never the one to decide anything. It reads the code and returns findings as data, while validating them, deciding the outcome and writing to GitHub are done by code that can be read and tested.
 
-A run is split into three jobs, so that no single job holds everything an attacker would need:
+To keep the two apart, a run is split into three GitHub Actions jobs, each holding only what it needs:
 
 | Job | Holds | Checks out |
 |---|---|---|
 | Triage | A read-only token and the key of the classifier | Only the tool |
-| Review | A token that can read contents, and the Anthropic key | The pull request |
+| Review | A read-only token (not passed to the agent) and the Anthropic key | The pull request |
 | Post | A GitHub App token, minted in the job and scoped to the repository | Only the tool |
 
-The review job is the only one that sees the author's code, and the only one that runs a model over it. However, it holds nothing that can write. The post job can write, yet it never sees the code, only a typed JSON record from the review. Each job starts from empty permissions and is granted only its own, and no checkout leaves a token in `.git/config` for the agent to read.
+Only the review job sees the author's code, and only there is a model run over it. However, the review job cannot write anything. The post job, in turn, can write but never sees the code, only a typed JSON record produced by the review. Every job starts from empty permissions, and no checkout leaves a token in `.git/config` for the agent to read.
 
-The alternative was a single job that checks out the code, runs the model and posts the result, which is simpler and cheaper. It also means that one successful injection yields a model with a write token, so I rejected it. The cost of the split is paid in plumbing: records passed between jobs as artefacts, and a container image carrying the tool, Claude Code and gitleaks so that no job installs anything at run time.
+A single job that checks out the code, runs the model and posts the result would have been simpler and cheaper. It would also hand a write token to a model that has just read hostile text, which is why the work is split. The cost is paid in plumbing: the records move between jobs as artefacts, and a container image carries the tool, Claude Code and gitleaks so that no job installs anything at run time.
 
-Findings are not trusted either. They must point at lines that exist in the diff, duplicates are merged, and anything shaped like a credential is redacted, while a suggestion containing one is withheld entirely. The list is capped, although never in a way that drops a blocking finding.
+Findings are not taken at face value either. Each one has to point at lines that exist in the diff, duplicates are merged, and anything shaped like a credential is redacted, with a suggestion containing one withheld altogether. The list is capped, although never in a way that drops a blocking finding.
 
-## Why the tier is not decided by the model
+## Why the model does not decide the tier
 
-The tier decides how much the tool is allowed to do, since only simple pull requests can be merged automatically. For this reason, I did not want the model to decide it.
+The tier decides how much the tool is allowed to do, since only simple pull requests can be merged automatically, so I did not want a model to decide it. Asking a language model for a verdict is the obvious option, yet its answer is a sentence, which cannot be checked against a threshold, and its confidence is not calibrated. Triage therefore combines rules with a classifier.
 
-I considered asking a language model for a verdict. It is the obvious option, yet its answer is a sentence that cannot be tested against a threshold, and its confidence is not calibrated. Instead, triage combines rules and a classifier. The rules are plain code: a path policy that makes anything touching CI configuration, Dockerfiles, infrastructure, authentication, secrets, migrations or dependency manifests complex, a size limit of 200 changed lines, and gates for unresolved human threads and failed checks. The classifier is a System One model, which answers a few typed questions with a calibrated probability for every option, so that the thresholds can be set and checked rather than guessed.
+The rules are plain code. A path policy marks anything touching CI configuration, Dockerfiles, infrastructure, authentication, secrets, migrations or dependency manifests as complex, a limit of 200 changed lines applies, and unresolved threads from people or failed checks rule out the simple tier. The classifier is a System One model: instead of generating text, it answers a few typed questions with a probability for every option, so the threshold can be set and checked rather than guessed.
 
-A pull request is simple only if every rule passes and the classifier is confident, which defaults to 0.8 on light effort, low risk and the safe lane. A classifier outage makes a pull request complex and never simple, and the same holds when the classifier is unsure. Repositories can add path rules but never remove the defaults, and there is deliberately no label for forcing the simple tier, whereas there is one for the complex tier.
+A pull request is simple only if every rule passes and the classifier is confident, which by default means at least 0.8 on light effort, low risk and the safe lane. When the classifier is unsure, or unavailable, the pull request is complex. Repositories can add path rules but never remove the defaults, and there is a label for forcing the complex tier but deliberately none for forcing the simple one.
 
-The price is a conservative tool. Some small, harmless changes take the careful path and cost a person's time, which I accept, since the opposite mistake is the one that merges unread code.
+The cost is a conservative tool. Some small, harmless changes take the careful path and use a person's time, and I prefer that to the opposite mistake, which merges code nobody read.
 
 ## Treating the pull request as hostile
 
-Several smaller decisions follow from assuming the author is an adversary.
+A few smaller decisions follow from assuming that the author may be an adversary.
 
-**Configuration is read from the base branch.** A pull request that could edit `.github/tiered-review.yml` could raise its own mode or loosen its own rules. The consequence is that a configuration change takes effect only once it has been reviewed and merged.
+### Configuration comes from the base branch
 
-**Injection is checked twice.** A deterministic scan looks for instruction overrides, role hijacks, directives aimed at the reviewer, chat-template markers and hidden Unicode in the title, description and added lines, after normalising the text so that full-width and styled letters still match. Separately, the classifier answers its own question about whether the text addresses an AI reviewer. Either check withholds the approval. Since a hit costs only a human review, the rules lean towards catching, and the false positives are known: a test that quotes a full injection phrase is a hit by design, as are zero-width joiners in emoji sequences and pull requests that edit prompts for an AI product.
+If a pull request could edit `.github/tiered-review.yml`, it could raise its own mode or loosen its own rules. The configuration is therefore read from the base branch, so a change to it takes effect only once it has been reviewed and merged.
 
-**The agent is boxed in, but the box is not the boundary.** It gets read-only tools limited to the checkout, a throwaway `HOME` and a minimal environment, and the new commits are scanned with gitleaks before any model sees them. However, these restrictions are defence in depth and not the boundary. The real boundary is what the job holds, which is why the review job has no write token and why its API key is a dedicated, spend-limited one that is cheap to rotate.
+### Injection is checked twice
 
-**Only the bot's own comment is edited.** The state of an earlier review is kept in a hidden marker inside the walkthrough comment. The post job honours that marker only if the bot itself wrote the comment, so that pasting a forged marker into another comment cannot carry an approval over.
+A deterministic scan reads the title, the description and the added lines for instruction overrides, directives aimed at the reviewer, chat-template markers and hidden Unicode, after normalising the text. In addition, the classifier answers its own question about whether the text addresses an AI reviewer, and either check is enough to withhold the approval. Since a hit costs only a human review, the rules lean towards catching, and the false positives are known: a test that quotes a full injection phrase is a hit by design, as are zero-width joiners in emoji and pull requests that edit prompts for an AI product.
+
+### The agent is restricted, but that is not the boundary
+
+The agent gets read-only tools limited to the checkout, a throwaway `HOME` and a minimal environment, and gitleaks scans the new commits before any model sees them. These are layers of defence, yet what the job holds is what really counts, which is why the review job has no write token and why its API key is a dedicated, spend-limited one that is cheap to rotate.
+
+### Only the bot's own comment is edited
+
+The state of an earlier review is kept in a hidden marker in the walkthrough comment. The post job honours the marker only when the bot itself wrote the comment, so a forged marker pasted into another comment cannot carry an approval over.
 
 ## Failing closed
 
-Every failure path was chosen to end with a person, never with an approval:
+Each failure path was chosen to end with a person rather than with an approval:
 
-- A review that fails, times out or returns something that does not validate produces a neutral check and no approval.
+- A review that fails, times out or returns something that does not validate gives a neutral check and no approval.
 - Secrets found in the new commits skip the AI review altogether.
 - A suspected injection, or an open thread from a person, withholds the approval.
 - A newer push cancels the run before it, and the post job re-reads the head and writes nothing if it has moved. Approvals are pinned to the head that was reviewed, and earlier bot approvals are dismissed before a new one is posted.
 - Pull requests from forks are not run, so they never reach a job holding secrets.
 
-Reviews are also incremental, since re-reviewing everything on every push would cost money and would make the bot noisy. A rebase with an unchanged diff, recognised by its `git patch-id`, carries the earlier outcome over without calling the model, while new commits on a reviewed head are reviewed on their own, and a rewritten history gets a full review. The risk in carrying an outcome over is a stale one, which is what the marker check and the pinned head are for.
+Reviews are also incremental, since reviewing everything again on every push would cost money and make the bot noisy. A rebase with an unchanged diff, recognised by its `git patch-id`, carries the earlier outcome over without calling the model, new commits on a reviewed head are reviewed on their own, and a rewritten history gets a full review. Carrying an outcome over risks reusing a stale one, which is what the marker check and the pinned head guard against.
 
 ## Keeping the decisions testable
 
-The decisions that matter most, such as when a pull request counts as simple or when an approval is withheld, live in a core that performs no I/O. Each external dependency, whether GitHub, the classifier or the agent, is a single-method `Protocol` implemented by an adapter, which also translates library errors into the project's own. import-linter contracts forbid the core from importing any adapter, the CLI or an HTTP library, and pyright runs in strict mode.
+The decisions that matter most, such as when a pull request counts as simple or when an approval is withheld, live in a core that performs no I/O. For instance, the tier is a pure function over frozen models, and its tests are a table of cases. Each external dependency (GitHub, the classifier, the agent) sits behind a single-method `Protocol`, with an adapter implementing it and translating library errors into the project's own.
 
-As a result, a complete run is tested against in-memory fakes, and each fake is checked by pyright against the protocol it implements. This matters beyond style. The code that decides what is allowed to happen is the code an attacker would target, so it should be the easiest part to read and the cheapest to test exhaustively, with decisions covered by tables of cases.
+As in my [monorepo](/writing/monorepo-with-coding-agents), these boundaries are enforced by import-linter contracts instead of a README, since agents are good at finding an import that happens to work, and pyright runs in strict mode. A complete run can therefore be tested against in-memory fakes, each of which is checked against the protocol it implements.
 
 <div class="callout">
 
 ## So, can a model be trusted to approve?
 
-I started out thinking the hard part would be the quality of the review, yet most of the work went into what the reviewer is allowed to do. A better model finds more bugs, however it can still be talked into a mistake, and what that mistake costs depends on what it holds at the time. For that reason, the rule I would take to any tool acting on a model's output is to give the model nothing that I would not give to the author of the pull request.
+I started out expecting the hard part to be the quality of the review, yet most of the work went into what the reviewer is allowed to do. A better model finds more bugs, however it can still be talked into a mistake, and the cost of that mistake depends on what it holds at the time. For that reason, the rule I would take to any tool acting on a model's output is to give the model nothing I would not give to the author of the pull request.
 
 </div>
 
@@ -90,4 +96,3 @@ I started out thinking the hard part would be the quality of the review, yet mos
 - [The lethal trifecta for AI agents](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), Simon Willison
 - [How the Claude Code team does code review](https://claude.dev/blog/solving-code-review-at-anthropic/), Anthropic
 - [Introducing System One models and Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev), TypeSafe
-- [Trojan Source](https://trojansource.codes), Boucher and Anderson
