@@ -1,0 +1,22 @@
+---
+import { projects } from "@/data/profile";
+---
+
+<section class="section" id="open-source">
+  <h2 class="section-title">Open source</h2>
+  <ul class="cards">
+    {projects.map((project) => (
+      <li>
+        <article class="card">
+          <span class="meta">{project.language} · {project.licence}</span>
+          <h3><a href={project.url} rel="noopener">{project.name}</a></h3>
+          <p>{project.summary}</p>
+          <div class="links">
+            <a href={project.url} rel="noopener">GitHub</a>
+            {project.links.map((link) => <a href={link.url} rel={link.url.startsWith("http") ? "noopener" : undefined}>{link.label}</a>)}
+          </div>
+        </article>
+      </li>
+    ))}
+  </ul>
+</section>
