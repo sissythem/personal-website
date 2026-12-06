@@ -18,7 +18,7 @@ Two core requirements shaped most of the design. First, a risky or complex pull 
 
 ## The model proposes and code decides
 
-As a result, the model is never the one to decide anything. It reads the code and returns findings as data, while validating them, deciding the outcome and writing to GitHub are done by code that can be read and tested.
+As a result, the model is never in charge of the final decisions. It reads the code and returns its findings as data. However, validating those findings, deciding the outcome, approving or enabling auto-merge and writing to GitHub are all implemented in ordinary code, which is far easier to read, understand and test than a model's judgement.
 
 To keep the two apart, a run is split into three GitHub Actions jobs, each holding only what it needs:
 
