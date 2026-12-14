@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627" font-family="Inter">
+  <!-- Cover for "A second brain for Claude Code, kept in compartments". Render with docs/covers/README.md. -->
+  <defs>
+    <g id="pass">
+      <circle r="12" fill="#2dd4bf"/>
+      <path d="M-6 0 l4.5 4.5 l8 -9" fill="none" stroke="#121214" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="deny">
+      <circle r="12" fill="#fbbf24"/>
+      <path d="M-5 -5 L5 5 M5 -5 L-5 5" fill="none" stroke="#121214" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="627" fill="#121214"/>
+  <rect width="1200" height="8" fill="#a78bfa"/>
+
+  <!-- Work to personal, over the project compartment -->
+  <path d="M214 176 C214 96 986 96 986 170" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="600" y="92" font-size="17" font-weight="600" text-anchor="middle" fill="#2dd4bf">rewritten for the outside</text>
+
+  <!-- Three compartments -->
+  <g>
+    <rect x="64" y="186" width="300" height="104" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+    <text x="214" y="232" font-size="30" font-weight="700" text-anchor="middle" fill="#ececf1">work</text>
+    <text x="214" y="264" font-size="16" text-anchor="middle" fill="#9a9aa6">own profile, vault and index</text>
+
+    <rect x="450" y="186" width="300" height="104" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+    <text x="600" y="232" font-size="30" font-weight="700" text-anchor="middle" fill="#ececf1">project</text>
+    <text x="600" y="264" font-size="16" text-anchor="middle" fill="#9a9aa6">own profile, vault and index</text>
+
+    <rect x="836" y="186" width="300" height="104" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+    <text x="986" y="232" font-size="30" font-weight="700" text-anchor="middle" fill="#ececf1">personal</text>
+    <text x="986" y="264" font-size="16" text-anchor="middle" fill="#9a9aa6">own profile, vault and index</text>
+  </g>
+  <use href="#deny" x="407" y="238"/>
+  <use href="#pass" x="793" y="238"/>
+
+  <!-- Rules -->
+  <g font-size="20" fill="#ececf1">
+    <use href="#deny" x="76" y="360"/><text x="104" y="367">work and project never exchange content</text>
+    <use href="#pass" x="76" y="410"/><text x="104" y="417">work reaches personal only rewritten for the outside</text>
+    <use href="#pass" x="76" y="460"/><text x="104" y="467">personal reaches the others only for the item named</text>
+  </g>
+
+  <text x="64" y="552" font-size="19" fill="#9a9aa6">Notes are kept per compartment. The rules are printed at the start of every session.</text>
+</svg>
