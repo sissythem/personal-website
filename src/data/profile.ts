@@ -65,7 +65,10 @@ export const projects: readonly Project[] = [
     licence: "MIT",
     summary:
       "Long-term memory for Claude Code, kept in separate compartments for an employer's work, a side project and personal life. Each compartment has its own Claude profile and vault of notes, and session hooks state which way content may move between them.",
-    links: [{ label: "Releases", url: "https://github.com/sissythem/brain-kit/releases" }],
+    links: [
+      { label: "Releases", url: "https://github.com/sissythem/brain-kit/releases" },
+      { label: "Article", url: "/writing/second-brain-in-compartments/" },
+    ],
   },
 ];
 
