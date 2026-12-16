@@ -32,6 +32,19 @@ jobs:
         with:
           path: dist
 
+  # One check for a pull request to pass, which the Dependabot auto-merge workflow waits for.
+  ci-success:
+    name: CI success
+    if: always() && github.event_name == 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Fail unless the build succeeded
+        env:
+          RESULT: ${{ needs.build.result }}
+        run: '[ "$RESULT" = "success" ] || { echo "The build ended with: $RESULT"; exit 1; }'
+
   deploy:
     if: github.event_name != 'pull_request'
     needs: build
