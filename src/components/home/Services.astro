@@ -1,9 +1,9 @@
 ---
-import { services } from "@/data/practice";
+import { consulting, services } from "@/data/practice";
 ---
 
 <section class="section" id="services">
-  <p class="eyebrow">What I do</p>
+  <p class="eyebrow">{consulting ? "What I do" : "Expertise"}</p>
   <h2 class="section-title">From agentic workflows to the platform underneath</h2>
   <ul class="services">
     {services.map((service) => (
@@ -12,7 +12,7 @@ import { services } from "@/data/practice";
           <h3>{service.title}</h3>
           <p>{service.pitch}</p>
           <ul class="ticks">{service.deliverables.map((item) => <li>{item}</li>)}</ul>
-          <p class="ideal"><span>Ideal for</span> {service.idealFor}</p>
+          {consulting && <p class="ideal"><span>Ideal for</span> {service.idealFor}</p>}
         </article>
       </li>
     ))}

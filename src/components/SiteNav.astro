@@ -1,4 +1,5 @@
 ---
+import { consulting } from "@/data/practice";
 import { profile } from "@/data/profile";
 import type { Section } from "@/layouts/Base.astro";
 import { isExternal, primaryContact } from "@/lib/contact";
@@ -10,7 +11,7 @@ interface Props {
 const { section } = Astro.props;
 const contact = primaryContact();
 const links: readonly { label: string; href: string; section?: Section }[] = [
-  { label: "Services", href: "/#services" },
+  { label: consulting ? "Services" : "Expertise", href: "/#services" },
   { label: "Work", href: "/#work" },
   { label: "About", href: "/about/", section: "about" },
   { label: "Writing", href: "/writing/", section: "writing" },
@@ -25,7 +26,7 @@ const links: readonly { label: string; href: string; section?: Section }[] = [
         {links.map((link) => (
           <li><a href={link.href} aria-current={link.section && link.section === section ? "page" : undefined}>{link.label}</a></li>
         ))}
-        <li><a class="button" href={contact.href} rel={isExternal(contact.href) ? "noopener" : undefined}>Work with me</a></li>
+        <li><a class="button" href={contact.href} rel={isExternal(contact.href) ? "noopener" : undefined}>{consulting ? "Work with me" : "Get in touch"}</a></li>
       </ul>
     </nav>
   </div>

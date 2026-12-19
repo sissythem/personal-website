@@ -11,8 +11,15 @@ import type { CaseStudy, Engagement, Organisation, Service, Stat, Step } from ".
  * and is shown on /about/.
  */
 
+/**
+ * Whether the site advertises consulting work. While it's off, the home page is a portfolio: the
+ * availability note, the "Ideal for" lines, the engagement section and the "Work with me" wording
+ * are hidden. Turn it on to show them again.
+ */
+export const consulting = false;
+
 export const hero = {
-  eyebrow: "Platform and AI engineering · Athens, working remotely",
+  eyebrow: "AI agents and distributed systems · Athens, Greece",
   headline: "I build the platforms that let AI agents do real work in production.",
   pitch:
     "Over ten years of backend and platform engineering in startups. Today I design agentic workflow systems where AI agents and human experts automate back-office work in regulated industries such as insurance and healthcare, and the tooling that makes coding agents reliable for engineering teams.",

@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import avatar from "@/assets/avatar.jpg";
-import { hero } from "@/data/practice";
+import { consulting, hero } from "@/data/practice";
 import { profile } from "@/data/profile";
 import { isExternal, primaryContact } from "@/lib/contact";
 
@@ -17,7 +17,7 @@ const contact = primaryContact();
       <a class="button button-lg" href={contact.href} rel={isExternal(contact.href) ? "noopener" : undefined}>{contact.label} →</a>
       <a class="button-ghost" href="#work">See selected work</a>
     </div>
-    <p class="hero-note">{hero.availability}</p>
+    {consulting && <p class="hero-note">{hero.availability}</p>}
   </div>
   <figure class="hero-portrait">
     <Image src={avatar} alt={`Portrait of ${profile.name}`} width={360} height={360} loading="eager" />
