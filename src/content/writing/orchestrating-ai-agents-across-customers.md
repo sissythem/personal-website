@@ -60,10 +60,6 @@ A step that writes to an external system raises a harder question. If its worker
 
 Engineers can run a customer's workflow from start to finish on their own machine, on the same engine as in production, and step through their own code as it runs, so that a change is tried before it is deployed rather than after. Operators act on the platform through workflows as well: every administrative action is durable and recorded like any other work, and nobody needs direct access to the services underneath. The tooling, and what it changed for the engineers who use it, will be the subject of a follow-up post.
 
-## Where the design stops
-
-The confidence that decides whether a case reaches a reviewer is reported by the model, and sampling shows how far it can be trusted only after the decisions have been made. Dedicated execution keeps capacity idle that a shared pool would use. A pause after an uncertain write is safe only if an operator acts on it, and until someone does, the task waits.
-
 <div class="callout">
 
 ## Who writes the deterministic part
