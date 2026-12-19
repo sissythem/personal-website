@@ -68,7 +68,7 @@ The confidence that decides whether a case reaches a reviewer is reported by the
 
 ## Who writes the deterministic part
 
-Keeping the model inside decision steps made the platform dependable, and in a regulated setting I would draw the same boundary again. However, it leaves engineers writing and maintaining the deterministic part for every customer, and a portal that changes its layout breaks a step until someone repairs it. I am now pushing for a different arrangement, in which a workflow is described as a written policy and agents work through it, while the connectors to customer systems stay deterministic. An agent working a case can find out how a system behaves, and a sequence of calls that worked can be proposed as a tool, reviewed like any other code and run deterministically from then on. What stays in engineers' code is whatever must hold whether or not the agent cooperates: which systems an agent may reach, which writes need approval and when a case goes to a reviewer. I will come back to this in a later post.
+Keeping the model inside decision steps made the platform dependable, and in a regulated setting I would draw the same boundary again. However, it leaves engineers writing and maintaining the deterministic part for every customer, and a portal that changes its layout breaks a step until someone repairs it. An agent working a case can find out how a system behaves, and a sequence of calls that worked can be proposed as a tool, reviewed like any other code and run deterministically from then on. What stays in engineers' code is whatever must hold whether or not the agent cooperates: which systems an agent may reach, which writes need approval and when a case goes to a reviewer. I will come back to this in a later post.
 
 </div>
 
