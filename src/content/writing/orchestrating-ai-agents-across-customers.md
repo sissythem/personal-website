@@ -83,7 +83,7 @@ Running all of this also requires tooling, both for engineers building workflows
 
 <div class="callout">
 
-## So, where does the agent go?
+## So, agent or software?
 
 The question that shaped this platform was which parts of a process need an agent at all. Logging in, gathering data, queuing for a system and recording the result follow the same steps every time, so ordinary software does them more cheaply and more predictably, and can be tested like any other code. An agent is worth its cost only where a case calls for a judgement that no rule captures. Once that boundary is drawn, most of the work lies in the software around the agent, which gives it the right data, checks its answer against a threshold and hands the case to a person when it is unsure. For this reason, I would start any automation of this kind by asking, step by step, whether that step really needs an agent, and expect the answer to be no for most of them.
 
