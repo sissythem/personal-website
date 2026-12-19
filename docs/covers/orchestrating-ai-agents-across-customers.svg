@@ -15,15 +15,15 @@
   <!-- The graph of a task -->
   <g>
     <rect x="64" y="96" width="300" height="112" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
-    <text x="214" y="144" font-size="28" font-weight="700" text-anchor="middle" fill="#ececf1">context builder</text>
+    <text x="214" y="144" font-size="28" font-weight="700" text-anchor="middle" fill="#ececf1">data collection</text>
     <text x="214" y="176" font-size="16" text-anchor="middle" fill="#9a9aa6">gathers the data</text>
 
     <rect x="450" y="96" width="300" height="112" rx="14" fill="#1b1b1f" stroke="#2dd4bf" stroke-width="2"/>
-    <text x="600" y="144" font-size="28" font-weight="700" text-anchor="middle" fill="#ececf1">decider</text>
+    <text x="600" y="144" font-size="28" font-weight="700" text-anchor="middle" fill="#ececf1">decision</text>
     <text x="600" y="176" font-size="16" text-anchor="middle" fill="#9a9aa6">model or agent proposes, read only</text>
 
     <rect x="836" y="96" width="300" height="112" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
-    <text x="986" y="144" font-size="28" font-weight="700" text-anchor="middle" fill="#ececf1">enactor</text>
+    <text x="986" y="144" font-size="28" font-weight="700" text-anchor="middle" fill="#ececf1">action</text>
     <text x="986" y="176" font-size="16" text-anchor="middle" fill="#9a9aa6">code writes the result</text>
   </g>
   <path d="M368 152 L444 152" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow)"/>
