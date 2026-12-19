@@ -1,16 +1,16 @@
 ---
 title: Orchestrating AI agents for many customers on one platform
-description: Most of the work in putting AI agents into production for several customers lies outside the model. This is the design of a workflow platform that isolates each customer's code, shares browser logins between workers and queues access to systems that can serve only one caller at a time.
+description: Most of the work in putting AI agents into production for several customers lies outside the model. This is the design of a workflow platform that isolates each customer's execution, shares browser logins between workers and queues access to systems that can serve only one caller at a time.
 pubDate: 2026-12-19
 tags: [ai-agents, temporal, distributed-systems, python]
 draft: true
 cover: ../../assets/covers/orchestrating-ai-agents-across-customers.png
-coverAlt: "A task passes through a graph of steps: a data collection step gathers the data, a decision step lets an AI model or an agent propose an answer and passes it to a human when it is not confident, and an action step writes the result in code. Beneath the graph, each customer's code runs on its own workers, browser logins are shared through a store, and a lease with a fencing epoch guards systems that serve one caller."
+coverAlt: "A task passes through a graph of steps: a data collection step gathers the data, a decision step lets an AI model or an agent propose an answer and passes it to a human when it is not confident, and an action step writes the result in code. Beneath the graph, each customer's tasks run on their own workers, browser logins are shared through a store, and a lease with a fencing epoch guards systems that serve one caller."
 ---
 
 Where a mistake is cheap, an AI agent can be handed a whole business process and left to work through it from start to finish. In regulated industries, however, a wrong decision has to be explained, corrected and sometimes reported, and the same process is therefore usually divided differently. Most of it turns out to be deterministic and repeatable, since finding new cases, logging in to the systems that hold them, gathering the data and recording the outcome follow the same steps every time. That part is better implemented as ordinary software, which can be tested, retried and audited, whereas a model is needed only where a judgement has to be made, and even there its answer has to reach a person whenever it is not confident.
 
-Dividing a process in this way, though, moves most of the difficulty into the software around the model, which now has to run for many customers at once, each with its own code, credentials and systems, on infrastructure they share. Over the past year this was the problem I worked on, as I designed and built a platform on [Temporal](https://docs.temporal.io/workflows) that runs such workflows. This post describes the main decisions behind it: how each customer's code is isolated, how browser sessions are shared between workers, how access to constrained systems is leased, and how failures are handled.
+Dividing a process in this way, though, moves most of the difficulty into the software around the model, which now has to run for many customers at once, each with its own code, credentials and systems, on infrastructure they share. Over the past year this was the problem I worked on, as I designed and built a platform on [Temporal](https://docs.temporal.io/workflows) that runs such workflows. This post describes the main decisions behind it: how each customer's execution is isolated, how browser sessions are shared between workers, how access to constrained systems is leased, and how failures are handled.
 
 ## A graph of typed steps instead of a workflow per customer
 
@@ -18,7 +18,7 @@ The first decision concerned how a customer's process is described at all. One w
 
 | Step | Responsible for |
 |---|---|
-| Trigger | Discovering new tasks on a schedule, by running customer code |
+| Trigger | Discovering new tasks on a schedule |
 | Data collection | Scraping and gathering the data a decision needs |
 | Decision | Answering a question with an AI model, heuristics or an agent, with a human as the fallback |
 | Router | Choosing the next step from structured conditions on earlier outputs |
@@ -37,17 +37,15 @@ An agentic step has the same shape. The agent is given a single tool, which runs
 
 The weak point of this arrangement is that the confidence is reported by the model itself, and the threshold comparison is the whole gate. For this reason, a sample of automated decisions is sent to human review as well, on a separate queue, so that the model's answers can be compared with a reviewer's.
 
-## Isolation of customer code
+## Isolation of customer execution
 
-### A versioned package instead of a checkout
+### Per-customer workers without a shared fallback
 
-Every step other than a decision runs code written for one customer, which raises the question of how that code reaches the workers. It is delivered as a versioned Python package, published to a package registry together with its lockfile. The configuration names a package and a version, and a worker installs it at run time. Cloning the customer's repository on every run would be simpler, yet it puts the git server on the path of every task, and a branch that moves during a run can give two steps of the same task different code. Baking the packages into worker images would remove the install, but every customer release would then need a platform release.
+Since the platform runs work for many customers on shared infrastructure, the first requirement was that one customer's tasks never execute alongside another's. Every fleet that executes customer steps therefore polls a task queue named after the customer, and I deliberately left no shared fleet to fall back to. A step whose customer cannot be determined fails without retrying, and a worker without a customer name refuses to start. A fallback to a shared queue would keep tasks moving when the configuration is wrong, but it would execute one customer's tasks next to another's, which the per-customer queues are there to prevent. The fleets that coordinate rather than execute, such as orchestration and human review, remain shared, and every step runs as a separate process, so a crash in one step ends only that process. The cost is a fleet per customer and per kind of step, much of which is idle at any moment, which is why the fleets scale on the depth of their queues.
 
-Installing at run time has a cost of its own, which appeared as soon as many tasks started together: each activity building its own environment meant a burst of concurrent installs of the same version. One environment is now shared per package version, built once under a file lock and published with an atomic marker file, so that a crash during the install leaves nothing half-built and the next activity starts it again.
+### Custom logic as a versioned package
 
-### Per-customer queues without a shared fallback
-
-Delivering the code safely is only half of the isolation, since it also matters where the code runs. Every fleet that runs customer code polls a task queue named after the customer, and I deliberately left no shared fleet to fall back to. A step whose customer cannot be determined fails without retrying, and a worker without a customer name refuses to start. A fallback to a shared queue would keep tasks moving when the configuration is wrong, but it would run one customer's code next to another's, which the per-customer queues are there to prevent. The fleets that do not run customer code, such as orchestration and human review, remain shared, and every step runs as a separate process, so a crash in customer code ends only that process. The cost is a fleet per customer and per kind of step, much of which is idle at any moment, which is why the fleets scale on the depth of their queues.
+The graph and its configuration describe what a workflow does, and where a step needs logic of its own, the platform offers the flexibility to run custom code. Such code is delivered as a versioned Python package with its lockfile, and a worker installs the version named in the configuration at run time. Cloning a repository on every run would be simpler, yet it puts the git server on the path of every task, and a branch that moves during a run can give two steps of the same task different code. Baking the packages into worker images would remove the install, but every change would then need a platform release. Installing at run time has a cost of its own, since many tasks starting together meant a burst of concurrent installs of the same version. One environment is therefore shared per package version, built once under a file lock and published with an atomic marker file, so that a crash during the install leaves nothing half-built.
 
 ### Secrets and data kept with the customer
 
@@ -75,7 +73,7 @@ A lease grants a slot, not a named resource, which proved insufficient once a cu
 
 ## Explicit failures and paused tasks
 
-Leases decide how many steps run at once, yet they say nothing about what happens when a step fails. For this purpose, customer code reports its errors as fatal or non-fatal, and anything unmarked is treated as fatal, so that a bug fails the task quickly instead of being retried until the workers are saturated.
+Leases decide how many steps run at once, yet they say nothing about what happens when a step fails. For this purpose, steps report their errors as fatal or non-fatal, and anything unmarked is treated as fatal, so that a bug fails the task quickly instead of being retried until the workers are saturated.
 
 A step that writes to an external system raises a harder question. If its worker dies after the request was sent but before the response arrived, the outcome of the write is unknown, and a retry may submit the approval twice. The author of such a step can mark it to pause the task when the outcome is unknown, and the task then pauses until an operator has checked the external system and chosen to retry, skip or fail it. Only the author of a step knows whether it writes, which is why I made pausing opt-in per step. The cost is operator work and a task that waits until someone acts, so every pause expires, which also keeps an unattended task from pinning an old worker version.
 

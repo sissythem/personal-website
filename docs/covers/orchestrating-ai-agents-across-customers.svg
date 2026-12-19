@@ -38,7 +38,7 @@
   <!-- What the platform does around the model -->
   <line x1="64" y1="356" x2="1136" y2="356" stroke="#2a2a31" stroke-width="2"/>
   <g font-size="20" fill="#ececf1">
-    <circle cx="76" cy="402" r="7" fill="#2dd4bf"/><text x="96" y="409">each customer's code on its own workers</text>
+    <circle cx="76" cy="402" r="7" fill="#2dd4bf"/><text x="96" y="409">each customer's tasks on its own workers</text>
     <circle cx="76" cy="448" r="7" fill="#2dd4bf"/><text x="96" y="455">browser logins shared through a store, one login at a time</text>
     <circle cx="76" cy="494" r="7" fill="#2dd4bf"/><text x="96" y="501">a lease with a fencing epoch for systems that serve one caller</text>
   </g>
