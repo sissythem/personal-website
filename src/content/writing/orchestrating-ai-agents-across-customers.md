@@ -60,15 +60,11 @@ A step that writes to an external system raises a harder question. If its worker
 
 Engineers can run a customer's workflow from start to finish on their own machine, on the same engine as in production, and step through their own code as it runs, so that a change is tried before it is deployed rather than after. Operators act on the platform through workflows as well: every administrative action is durable and recorded like any other work, and nobody needs direct access to the services underneath. The tooling, and what it changed for the engineers who use it, will be the subject of a follow-up post.
 
-## Where the design stops
-
-The confidence that decides whether a case reaches a reviewer is reported by the model, and sampling shows how far it can be trusted only after the decisions have been made. Dedicated execution keeps capacity idle that a shared pool would use. A pause after an uncertain write is safe only if an operator acts on it, and until someone does, the task waits.
-
 <div class="callout">
 
 ## Who writes the deterministic part
 
-Keeping the model inside decision steps made the platform dependable, and in a regulated setting I would draw the same boundary again. However, it leaves engineers writing and maintaining the deterministic part for every customer, and a portal that changes its layout breaks a step until someone repairs it. An agent working a case can find out how a system behaves, and a sequence of calls that worked can be proposed as a tool, reviewed like any other code and run deterministically from then on. What stays in engineers' code is whatever must hold whether or not the agent cooperates: which systems an agent may reach, which writes need approval and when a case goes to a reviewer. I will come back to this in a later post.
+Keeping the model inside decision steps made the platform dependable, but it never made a new customer cheap: every deterministic step was still code an engineer had to write against that customer's systems, and a portal that changed its layout broke a step until someone repaired it. An agent working a case can find out how a system behaves, and a sequence of calls that worked can be proposed as a tool, reviewed like any other code and run deterministically from then on. What stays in engineers' code is whatever must hold whether or not the agent cooperates: which systems an agent may reach, which writes need approval and when a case goes to a reviewer. I will come back to this in a later post.
 
 </div>
 
