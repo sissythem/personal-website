@@ -1,0 +1,29 @@
+---
+import { consulting } from "@/data/practice";
+import { profile } from "@/data/profile";
+import { isExternal, primaryContact } from "@/lib/contact";
+
+const contact = primaryContact();
+---
+
+<section class="section" id="contact">
+  <div class="cta">
+    {consulting
+      ? (
+        <>
+          <h2>Have an AI or platform problem worth solving?</h2>
+          <p>Tell me about your system and where it hurts. If I'm not the right fit, I'll say so and point you to someone who is.</p>
+        </>
+      )
+      : (
+        <>
+          <h2>Let's talk about AI agents and distributed systems</h2>
+          <p>Questions about something I've built or written, or an idea to compare notes on? I'm happy to hear from you.</p>
+        </>
+      )}
+    <div class="hero-actions">
+      <a class="button button-lg" href={contact.href} rel={isExternal(contact.href) ? "noopener" : undefined}>{contact.label} →</a>
+      {profile.contactEmail && !contact.href.startsWith("mailto:") && <a class="button-ghost" href={`mailto:${profile.contactEmail}`}>{profile.contactEmail}</a>}
+    </div>
+  </div>
+</section>

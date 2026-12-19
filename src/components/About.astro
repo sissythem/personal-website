@@ -14,6 +14,7 @@ import { education, interests, profile } from "@/data/profile";
       {profile.socials.map((social) => <li><a href={social.url} rel="me noopener">{social.label}</a></li>)}
       <li><a href="/rss.xml">RSS</a></li>
     </ul>
+    {profile.cvPdfPath && <a class="button cv" href={profile.cvPdfPath}>Download CV (PDF)</a>}
   </div>
   <div class="bio">
     <h2 class="section-title">About me</h2>

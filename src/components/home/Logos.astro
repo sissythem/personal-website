@@ -1,0 +1,25 @@
+---
+import { organisations } from "@/data/practice";
+
+/** Logos wider than this ratio are wordmarks; narrower ones are emblems and get more height. */
+const WORDMARK_RATIO = 2;
+---
+
+<section class="logos" aria-labelledby="logos-title">
+  <p class="eyebrow" id="logos-title">Where I've built</p>
+  <ul>
+    {organisations.map(({ name, url, logo }) => {
+      const mark = logo
+        ? (
+          <span
+            class:list={["logo-mark", { emblem: logo.width / logo.height < WORDMARK_RATIO }]}
+            style={`--logo: url(${logo.src}); aspect-ratio: ${logo.width} / ${logo.height};`}
+            role="img"
+            aria-label={name}
+          />
+        )
+        : <span class="logo-text">{name}</span>;
+      return <li>{url ? <a href={url} rel="noopener" title={name}>{mark}</a> : mark}</li>;
+    })}
+  </ul>
+</section>
