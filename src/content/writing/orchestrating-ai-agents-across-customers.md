@@ -27,15 +27,13 @@ The difficulty in automating such processes lies less in the judgement than in t
 
 The structure of the graph and its tuning are stored separately. The specification holds which steps exist, what they run and which outputs feed which inputs, whereas the configuration holds prompts, thresholds, timeouts and pools. A field belongs to the specification if changing it alters which data flows where. Keeping the configuration inside the graph would mean one document fewer, yet a threshold could then no longer be tuned without redeploying the structure. Both are published as versions, and a running task reads them once at its start, so it keeps the version it started with.
 
-The cost is expressiveness. A graph of typed steps cannot describe everything a hand-written workflow can, and the clearest gap is fan-out: a task cannot yet start subtasks of its own and wait for them.
-
 ## A model confined to decision steps
 
 Within this graph, a model appears in one kind of step only. A decision step holds an AI classification, a set of heuristics or an agent, and each of them returns a structured answer with a confidence. If the confidence is below the configured threshold, or the agent reports that it cannot complete the task, the decision is passed to human review, and the task waits for the response as a durable signal.
 
 An agentic step has the same shape. The agent is given a single tool, which runs code in a managed sandbox, and the agent framework's built-in tools are removed from its tool set, not only left out of an allow-list, with a permission callback refusing anything else as a second layer. Writing to a customer's system is left to an action step further down the graph, which is plain code acting on a decision that passed the threshold. An agent that checks a request against a written procedure, for instance, proposes a decision with its reasons, while anything written back is done in code. Giving the agent write tools behind an approval step would save a step in the graph, but the content of each write would then depend on the model. The split follows my [post on an AI reviewer](/writing/ai-reviewer-allowed-to-merge), where findings come from the model and the outcome is decided in code.
 
-The weak point of this arrangement is that the confidence is reported by the model itself, and the threshold comparison is the whole gate. For this reason, a sample of automated decisions is sent to human review as well, on a separate queue, so that the model's answers can be compared with a reviewer's.
+Since the confidence is reported by the model itself, a sample of automated decisions is sent to human review as well, on a separate queue, so that the model's answers can be compared with a reviewer's.
 
 ## Isolation of customer execution
 
@@ -81,15 +79,11 @@ A step that writes to an external system raises a harder question. If its worker
 
 Running all of this also requires tooling, so the platform comes with a command-line tool for local development and operations. The administrative commands do not act directly: each starts a workflow on a dedicated worker that holds the credentials for storage and the other services, so an operator needs access only to the orchestrator, and every operation is recorded in its workflow's history. The tooling will be the subject of a follow-up post.
 
-## The limits of the design
-
-Isolation is built from separate workers, processes and credentials rather than a sandbox around each step, so it holds only as far as each customer's configuration is correct.
-
 <div class="callout">
 
 ## So, where does the agent go?
 
-In this design an agent answers inside one step of a graph, and the logins, queues, writes and questions to a person are handled by the steps around it. What I do not yet know is how much of this structure carries over to an agent that works through a whole task by itself, splitting it into subtasks and asking a person along the way, instead of answering one step that the graph has prepared for it.
+In this design an agent answers inside one step of a graph, while logging in, queuing for a system, writing the result and asking a person are handled by the steps around it. That division is what allows an agent to be used where its mistakes are costly, since everything outside its answer can be tested, replayed and audited like any other software.
 
 </div>
 
