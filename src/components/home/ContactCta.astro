@@ -1,0 +1,17 @@
+---
+import { profile } from "@/data/profile";
+import { isExternal, primaryContact } from "@/lib/contact";
+
+const contact = primaryContact();
+---
+
+<section class="section" id="contact">
+  <div class="cta">
+    <h2>Have an AI or platform problem worth solving?</h2>
+    <p>Tell me about your system and where it hurts. If I'm not the right fit, I'll say so and point you to someone who is.</p>
+    <div class="hero-actions">
+      <a class="button button-lg" href={contact.href} rel={isExternal(contact.href) ? "noopener" : undefined}>{contact.label} →</a>
+      {profile.contactEmail && !contact.href.startsWith("mailto:") && <a class="button-ghost" href={`mailto:${profile.contactEmail}`}>{profile.contactEmail}</a>}
+    </div>
+  </div>
+</section>

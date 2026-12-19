@@ -1,0 +1,41 @@
+---
+import { caseStudies, domains, tools } from "@/data/practice";
+import { isExternal } from "@/lib/contact";
+---
+
+<section class="section" id="work">
+  <p class="eyebrow">Selected work</p>
+  <h2 class="section-title">Problems I've solved</h2>
+  <ul class="cases">
+    {caseStudies.map((study) => (
+      <li>
+        <article class="card case">
+          <span class="meta">{study.context}</span>
+          <h3>{study.title}</h3>
+          <dl>
+            <div><dt>Challenge</dt><dd>{study.challenge}</dd></div>
+            <div><dt>Approach</dt><dd>{study.approach}</dd></div>
+            <div><dt>Outcome</dt><dd>{study.outcome}</dd></div>
+          </dl>
+          <ul class="chips" aria-label="Technologies">{study.stack.map((tech) => <li>{tech}</li>)}</ul>
+          {study.links.length > 0 && (
+            <div class="links">
+              {study.links.map((link) => <a href={link.url} rel={isExternal(link.url) ? "noopener" : undefined}>{link.label}</a>)}
+            </div>
+          )}
+        </article>
+      </li>
+    ))}
+  </ul>
+  <div class="facts reach">
+    <div>
+      <h3>Domains</h3>
+      <ul class="chips">{domains.map((domain) => <li>{domain}</li>)}</ul>
+    </div>
+    <div>
+      <h3>Tools I work with</h3>
+      <ul class="chips">{tools.map((tool) => <li>{tool}</li>)}</ul>
+    </div>
+  </div>
+  <p class="section-foot"><a href="/about/#experience">Full experience →</a></p>
+</section>

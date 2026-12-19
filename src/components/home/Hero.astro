@@ -1,0 +1,29 @@
+---
+import { Image } from "astro:assets";
+import avatar from "@/assets/avatar.jpg";
+import { hero } from "@/data/practice";
+import { profile } from "@/data/profile";
+import { isExternal, primaryContact } from "@/lib/contact";
+
+const contact = primaryContact();
+---
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">{hero.eyebrow}</p>
+    <h1>{hero.headline}</h1>
+    <p class="hero-pitch">{hero.pitch}</p>
+    <div class="hero-actions">
+      <a class="button button-lg" href={contact.href} rel={isExternal(contact.href) ? "noopener" : undefined}>{contact.label} →</a>
+      <a class="button-ghost" href="#work">See selected work</a>
+    </div>
+    <p class="hero-note">{hero.availability}</p>
+  </div>
+  <figure class="hero-portrait">
+    <Image src={avatar} alt={`Portrait of ${profile.name}`} width={360} height={360} loading="eager" />
+    <figcaption>
+      <strong>{profile.name}</strong>
+      <span>{profile.role} · <a href="/about/">About and experience</a></span>
+    </figcaption>
+  </figure>
+</section>

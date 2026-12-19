@@ -7,13 +7,16 @@ export const profile: Profile = {
   employerUrl: "https://www.unitary.ai/",
   location: "Athens, Greece",
   tagline:
-    "Staff Software Engineer building platforms where AI agents and human experts automate back-office work.",
+    "I build the platforms that let AI agents do real work in production, on scalable, distributed backends.",
+  headline: "AI agents and distributed systems",
   bio: [
     "I'm a software engineer based in Athens, Greece, with over ten years of experience designing scalable backend systems, APIs and microservices in startups. I have built event-driven architectures that process millions of items, and I work mainly with Python, Temporal, Kubernetes and AWS.",
     "At Unitary I architected a Temporal-based workflow orchestration platform where AI agents and human experts automate back-office work in insurance and healthcare. I also build AI coding agents that turn business procedures into running workflows, with a focus on context and harness engineering.",
     "I care about clean architecture, testing, CI/CD and observability, whether the code is written by people or by AI. I have mentored engineers and led knowledge sharing across teams.",
   ],
   cvPdfPath: null,
+  contactEmail: null,
+  bookingUrl: null,
   socials: [
     { label: "GitHub", url: "https://github.com/sissythem" },
     { label: "LinkedIn", url: "https://www.linkedin.com/in/sthemeli/" },

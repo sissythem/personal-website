@@ -1,11 +1,16 @@
 ---
-import About from "@/components/About.astro";
-import Experience from "@/components/Experience.astro";
+import CaseStudies from "@/components/home/CaseStudies.astro";
+import ContactCta from "@/components/home/ContactCta.astro";
+import Hero from "@/components/home/Hero.astro";
+import Logos from "@/components/home/Logos.astro";
+import Process from "@/components/home/Process.astro";
+import Services from "@/components/home/Services.astro";
+import Stats from "@/components/home/Stats.astro";
 import PostList from "@/components/PostList.astro";
 import Projects from "@/components/Projects.astro";
-import Publications from "@/components/Publications.astro";
 import Base from "@/layouts/Base.astro";
 import { getPosts } from "@/lib/posts";
+import "@/styles/home.css";
 
 const LATEST_COUNT = 3;
 const posts = await getPosts();
@@ -13,14 +18,19 @@ const posts = await getPosts();
 
 <Base>
   <div class="wrap">
-    <About />
-    <Experience />
+    <Hero />
+    <Logos />
+    <Stats />
+    <Services />
+    <CaseStudies />
+    <Process />
     <Projects />
-    <Publications />
     <section class="section" id="writing">
-      <h2 class="section-title">Writing</h2>
+      <p class="eyebrow">Writing</p>
+      <h2 class="section-title">Notes from building with AI agents</h2>
       <PostList posts={posts.slice(0, LATEST_COUNT)} />
       {posts.length > LATEST_COUNT && <p class="section-foot"><a href="/writing/">All writing →</a></p>}
     </section>
+    <ContactCta />
   </div>
 </Base>

@@ -1,0 +1,18 @@
+---
+import About from "@/components/About.astro";
+import ContactCta from "@/components/home/ContactCta.astro";
+import Experience from "@/components/Experience.astro";
+import Publications from "@/components/Publications.astro";
+import { profile } from "@/data/profile";
+import Base from "@/layouts/Base.astro";
+import "@/styles/home.css";
+---
+
+<Base title="About" description={profile.tagline} section="about">
+  <div class="wrap">
+    <About />
+    <Experience />
+    <Publications />
+    <ContactCta />
+  </div>
+</Base>

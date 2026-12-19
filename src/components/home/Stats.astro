@@ -1,0 +1,12 @@
+---
+import { stats } from "@/data/practice";
+---
+
+<ul class="stats" aria-label="At a glance">
+  {stats.map((stat) => (
+    <li>
+      <strong>{stat.value}</strong>
+      <span>{stat.label}</span>
+    </li>
+  ))}
+</ul>
