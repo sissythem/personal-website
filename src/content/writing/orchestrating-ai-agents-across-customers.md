@@ -64,7 +64,7 @@ Engineers can run a customer's workflow from start to finish on their own machin
 
 ## Who writes the deterministic part
 
-Keeping the model inside decision steps made the platform dependable, and in a regulated setting I would draw the same boundary again. However, it leaves engineers writing and maintaining the deterministic part for every customer, and a portal that changes its layout breaks a step until someone repairs it. An agent working a case can find out how a system behaves, and a sequence of calls that worked can be proposed as a tool, reviewed like any other code and run deterministically from then on. What stays in engineers' code is whatever must hold whether or not the agent cooperates: which systems an agent may reach, which writes need approval and when a case goes to a reviewer. I will come back to this in a later post.
+Keeping the model inside decision steps made the platform dependable, but it never made a new customer cheap: every deterministic step was still code an engineer had to write against that customer's systems, and a portal that changed its layout broke a step until someone repaired it. An agent working a case can find out how a system behaves, and a sequence of calls that worked can be proposed as a tool, reviewed like any other code and run deterministically from then on. What stays in engineers' code is whatever must hold whether or not the agent cooperates: which systems an agent may reach, which writes need approval and when a case goes to a reviewer. I will come back to this in a later post.
 
 </div>
 
