@@ -8,7 +8,6 @@ cover: ../../assets/covers/orchestrating-ai-agents-across-customers.png
 coverAlt: "A task passes through a graph of steps: two data collection steps feed a decision step, where an AI model or an agent proposes an answer and passes it to a human when it is not confident, and a router sends the task to one of two action steps, which write the result in code. Beneath the graph, each customer's tasks run on their own workers, browser logins are shared through a store, and a lease with a fencing epoch guards systems that serve one caller."
 ---
 
-
 Every customer process I worked on began with its own workflow code, and most of that code was the same retries, human review and storage, written again for a different set of systems. I had argued for some time that customer-specific code does not scale, and over the past year I led the design of a platform on [Temporal](https://docs.temporal.io/workflows) that runs each customer's process from a definition instead.
 
 The processes come from regulated industries, where a wrong decision has to be explained, corrected and sometimes reported, so handing a whole process to an AI agent is rarely an option. Most of a process is deterministic anyway. Finding new cases, logging in to the systems that hold them, gathering the data and recording the outcome follow the same steps every time, and they are implemented as ordinary software that can be tested, retried and audited. A model is needed only where a judgement has to be made, and even there its answer goes to a human reviewer whenever it is not confident.
