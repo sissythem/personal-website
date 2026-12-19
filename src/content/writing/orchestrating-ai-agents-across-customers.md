@@ -3,7 +3,7 @@ title: Orchestrating AI agents for many customers on one platform
 description: Most of the work in putting AI agents into production for several customers lies outside the model. This is the design of a workflow platform that isolates each customer's execution, shares browser logins between workers and queues access to systems that can serve only one caller at a time.
 pubDate: 2026-12-19
 tags: [ai-agents, temporal, distributed-systems, python]
-draft: true
+draft: false
 cover: ../../assets/covers/orchestrating-ai-agents-across-customers.png
 coverAlt: "A task passes through a graph of steps: two data collection steps feed a decision step, where an AI model or an agent proposes an answer and passes it to a human when it is not confident, and a router sends the task to one of two action steps, which write the result in code. Beneath the graph, each customer's tasks run on their own workers, browser logins are shared through a store, and a lease with a fencing epoch guards systems that serve one caller."
 ---
