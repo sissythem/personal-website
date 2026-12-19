@@ -52,13 +52,17 @@ Leases decide how many steps run at once, yet they say nothing about what happen
 
 A step that writes to an external system raises a harder question. If its worker dies after the request was sent but before the response arrived, the outcome of the write is unknown, and a retry may submit the same change twice. The author of such a step can therefore mark it to pause the task when the outcome is unknown, and the task then waits until an operator has checked the external system and chosen to retry, skip or fail it. Only the author of a step knows whether it writes, which is why I made pausing opt-in per step. The cost is operator work and a task that waits until someone acts, which is why every pause also expires.
 
+## Tooling for the people who build and run it
+
+A platform of this kind is only as useful as it is easy to build on and to operate, and a large part of my work went into that. Engineers can run a customer's workflow from start to finish on their own machine, on the same engine as in production, and step through their own code as it runs, so that a change is tried before it is deployed rather than after. Operators act on the platform through workflows as well, so that every administrative action is durable and recorded like any other work, and nobody needs direct access to the services underneath. The tooling, and what it changed for the engineers who use it, will be the subject of a follow-up post.
+
 <div class="callout">
 
 ## So, agent or software?
 
 The question that shaped this platform was which parts of a process need an agent at all. Logging in, gathering data, queuing for a system and recording the result follow the same steps every time, so ordinary software does them more cheaply and more predictably, and can be tested like any other code. Drawing the boundary there made the platform dependable, but it has a cost of its own. Every deterministic step is code that an engineer writes against one customer's systems and keeps working as those systems change, so each new process starts with engineering work, and a portal that changes its layout breaks a step until someone repairs it. The model's part of a process turned out to be the cheapest to build, and the software around it the most expensive.
 
-That points to a different question: not whether a step needs an agent, but who writes the software for it. An agent working a case can find out how a customer's system behaves, and a sequence of calls that worked can be proposed as a tool, reviewed like any other code, and from then on run as deterministically as anything written by hand. What has to stay in engineers' code is whatever must hold whether or not the agent cooperates: which systems it may reach, which writes need approval, and when a case goes to a person. That is the subject of the next post.
+That points to a different question: not whether a step needs an agent, but who writes the software for it. An agent working a case can find out how a customer's system behaves, and a sequence of calls that worked can be proposed as a tool, reviewed like any other code, and from then on run as deterministically as anything written by hand. What has to stay in engineers' code is whatever must hold whether or not the agent cooperates: which systems it may reach, which writes need approval, and when a case goes to a person. I will come back to this in a later post.
 
 </div>
 
