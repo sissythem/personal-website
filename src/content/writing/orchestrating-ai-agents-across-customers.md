@@ -10,7 +10,7 @@ coverAlt: "A task passes through a graph of steps: a data collection step gather
 
 Where a mistake is cheap, an AI agent can be handed a whole business process and left to work through it from start to finish. In regulated industries, however, a wrong decision has to be explained, corrected and sometimes reported, and the same process is therefore usually divided differently. Most of it turns out to be deterministic and repeatable, since finding new cases, logging in to the systems that hold them, gathering the data and recording the outcome follow the same steps every time. That part is better implemented as ordinary software, which can be tested, retried and audited, whereas a model is needed only where a judgement has to be made, and even there its answer has to reach a person whenever it is not confident.
 
-Dividing a process in this way, though, moves most of the difficulty into the software around the model, which now has to run for many customers at once, each with its own code, credentials and systems, on infrastructure they share. Over the past year this was the problem I worked on, as I designed and built a platform on [Temporal](https://docs.temporal.io/workflows) that runs such workflows. The agents making some of its decisions were written by colleagues, so this post concerns the platform around them: how each customer's code is isolated, how browser sessions are shared between workers, how access to constrained systems is leased, and how failures are handled.
+Dividing a process in this way, though, moves most of the difficulty into the software around the model, which now has to run for many customers at once, each with its own code, credentials and systems, on infrastructure they share. Over the past year this was the problem I worked on, as I designed and built a platform on [Temporal](https://docs.temporal.io/workflows) that runs such workflows. This post describes the main decisions behind it: how each customer's code is isolated, how browser sessions are shared between workers, how access to constrained systems is leased, and how failures are handled.
 
 ## A graph of typed steps instead of a workflow per customer
 
@@ -85,7 +85,7 @@ Running all of this also requires tooling, so the platform comes with a command-
 
 ## The limits of the design
 
-Isolation is built from separate workers, processes and credentials rather than a sandbox around each step, so it holds only as far as each customer's configuration is correct. The production figures of the platform, meanwhile, are not mine to publish.
+Isolation is built from separate workers, processes and credentials rather than a sandbox around each step, so it holds only as far as each customer's configuration is correct.
 
 <div class="callout">
 
