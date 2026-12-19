@@ -5,7 +5,7 @@ pubDate: 2026-12-19
 tags: [ai-agents, temporal, distributed-systems, python]
 draft: true
 cover: ../../assets/covers/orchestrating-ai-agents-across-customers.png
-coverAlt: "A task passes through a graph of steps: a data collection step gathers the data, a decision step lets an AI model or an agent propose an answer and passes it to a human when it is not confident, and an action step writes the result in code. Beneath the graph, each customer's tasks run on their own workers, browser logins are shared through a store, and a lease with a fencing epoch guards systems that serve one caller."
+coverAlt: "A task passes through a graph of steps: two data collection steps feed a decision step, where an AI model or an agent proposes an answer and passes it to a human when it is not confident, and a router sends the task to one of two action steps, which write the result in code. Beneath the graph, each customer's tasks run on their own workers, browser logins are shared through a store, and a lease with a fencing epoch guards systems that serve one caller."
 ---
 
 Where a mistake is cheap, an AI agent can be handed a whole business process and left to work through it from start to finish. In regulated industries, however, a wrong decision has to be explained, corrected and sometimes reported, and the same process is therefore usually divided differently. Most of it turns out to be deterministic and repeatable, since finding new cases, logging in to the systems that hold them, gathering the data and recording the outcome follow the same steps every time. That part is better implemented as ordinary software, which can be tested, retried and audited, whereas a model is needed only where a judgement has to be made, and even there its answer has to reach a person whenever it is not confident.
@@ -24,6 +24,8 @@ The difficulty in automating such processes lies less in the judgement than in t
 | Router | Choosing the next step from structured conditions on earlier outputs |
 | Action | Acting on the decision in the customer's system |
 | Wait and exit | Waiting for an external event, and ending a task with an explicit outcome |
+
+These steps are building blocks, not a fixed sequence, and a graph combines them in whatever shape a process needs. Several collection steps can feed one decision, a decision can itself chain heuristics, models and agents, a router can send a task down different branches to different actions, and a task can wait for an external event before it continues. The one constraint is that the graph contains no cycles.
 
 The structure of the graph and its tuning are stored separately. The specification holds which steps exist, what they run and which outputs feed which inputs, whereas the configuration holds prompts, thresholds, timeouts and pools. A field belongs to the specification if changing it alters which data flows where. Keeping the configuration inside the graph would mean one document fewer, yet a threshold could then no longer be tuned without redeploying the structure. Both are published as versions, and a running task reads them once at its start, so it keeps the version it started with.
 

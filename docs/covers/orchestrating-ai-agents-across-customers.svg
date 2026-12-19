@@ -12,33 +12,47 @@
   <rect width="1200" height="627" fill="#121214"/>
   <rect width="1200" height="8" fill="#a78bfa"/>
 
-  <!-- The graph of a task -->
+  <!-- The graph of a task: two collections feed a decision, a router branches to two actions -->
   <g>
-    <rect x="64" y="96" width="300" height="112" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
-    <text x="214" y="144" font-size="28" font-weight="700" text-anchor="middle" fill="#ececf1">data collection</text>
-    <text x="214" y="176" font-size="16" text-anchor="middle" fill="#9a9aa6">gathers the data</text>
+    <rect x="64" y="72" width="230" height="76" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+    <text x="179" y="106" font-size="22" font-weight="700" text-anchor="middle" fill="#ececf1">data collection</text>
+    <text x="179" y="132" font-size="15" text-anchor="middle" fill="#9a9aa6">scrapes a portal</text>
 
-    <rect x="450" y="96" width="300" height="112" rx="14" fill="#1b1b1f" stroke="#2dd4bf" stroke-width="2"/>
-    <text x="600" y="144" font-size="28" font-weight="700" text-anchor="middle" fill="#ececf1">decision</text>
-    <text x="600" y="176" font-size="16" text-anchor="middle" fill="#9a9aa6">model or agent proposes, read only</text>
+    <rect x="64" y="172" width="230" height="76" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+    <text x="179" y="206" font-size="22" font-weight="700" text-anchor="middle" fill="#ececf1">data collection</text>
+    <text x="179" y="232" font-size="15" text-anchor="middle" fill="#9a9aa6">reads a document</text>
 
-    <rect x="836" y="96" width="300" height="112" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
-    <text x="986" y="144" font-size="28" font-weight="700" text-anchor="middle" fill="#ececf1">action</text>
-    <text x="986" y="176" font-size="16" text-anchor="middle" fill="#9a9aa6">code writes the result</text>
+    <rect x="370" y="110" width="250" height="100" rx="14" fill="#1b1b1f" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="495" y="152" font-size="26" font-weight="700" text-anchor="middle" fill="#ececf1">decision</text>
+    <text x="495" y="182" font-size="15" text-anchor="middle" fill="#9a9aa6">model or agent proposes</text>
+
+    <path d="M745 124 L793 160 L745 196 L697 160 Z" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+    <text x="745" y="166" font-size="16" font-weight="600" text-anchor="middle" fill="#ececf1">router</text>
+
+    <rect x="870" y="72" width="266" height="76" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+    <text x="1003" y="106" font-size="22" font-weight="700" text-anchor="middle" fill="#ececf1">action</text>
+    <text x="1003" y="132" font-size="15" text-anchor="middle" fill="#9a9aa6">code writes the result</text>
+
+    <rect x="870" y="172" width="266" height="76" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+    <text x="1003" y="206" font-size="22" font-weight="700" text-anchor="middle" fill="#ececf1">action</text>
+    <text x="1003" y="232" font-size="15" text-anchor="middle" fill="#9a9aa6">another branch</text>
   </g>
-  <path d="M368 152 L444 152" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M754 152 L830 152" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="792" y="140" font-size="14" text-anchor="middle" fill="#2dd4bf">confident</text>
+  <path d="M298 110 L364 145" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M298 210 L364 175" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M624 160 L691 160" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="657" y="148" font-size="13" text-anchor="middle" fill="#2dd4bf">confident</text>
+  <path d="M797 154 L864 112" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M797 166 L864 208" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
 
   <!-- Human fallback -->
-  <path d="M600 212 L600 262" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-amber)"/>
-  <rect x="490" y="268" width="220" height="48" rx="12" fill="#1b1b1f" stroke="#fbbf24" stroke-width="2"/>
-  <text x="600" y="299" font-size="18" font-weight="600" text-anchor="middle" fill="#fbbf24">not sure: a human</text>
+  <path d="M495 214 L495 262" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <rect x="385" y="268" width="220" height="48" rx="12" fill="#1b1b1f" stroke="#fbbf24" stroke-width="2"/>
+  <text x="495" y="299" font-size="18" font-weight="600" text-anchor="middle" fill="#fbbf24">not sure: a human</text>
 
   <!-- What the platform does around the model -->
   <line x1="64" y1="356" x2="1136" y2="356" stroke="#2a2a31" stroke-width="2"/>
   <g font-size="20" fill="#ececf1">
-    <circle cx="76" cy="402" r="7" fill="#2dd4bf"/><text x="96" y="409">each customer's tasks on its own workers</text>
+    <circle cx="76" cy="402" r="7" fill="#2dd4bf"/><text x="96" y="409">each customer's tasks on their own workers</text>
     <circle cx="76" cy="448" r="7" fill="#2dd4bf"/><text x="96" y="455">browser logins shared through a store, one login at a time</text>
     <circle cx="76" cy="494" r="7" fill="#2dd4bf"/><text x="96" y="501">a lease with a fencing epoch for systems that serve one caller</text>
   </g>
