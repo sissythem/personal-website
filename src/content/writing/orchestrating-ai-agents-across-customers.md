@@ -14,7 +14,7 @@ Dividing a process in this way, though, moves most of the difficulty into the so
 
 ## A graph of typed steps instead of a workflow per customer
 
-The first decision concerned how a customer's process is described at all. One workflow per customer, built on a shared library, is the obvious design. However, every customer then carries its own copy of the retry, review and storage logic, and a fix to that logic reaches customers only as each of them upgrades. I built a single orchestration workflow instead, which walks a graph of typed steps defined in YAML:
+The difficulty in automating such processes lies less in the judgement than in the deterministic work around it, and in how much that work varies. Every customer has its own systems, some with an API and many without, and its own way of handling the same kind of case. Writing each process as a separate workflow would therefore repeat the same retries, reviews and storage for every customer. I built a single orchestration workflow instead, which walks a graph of typed steps defined in YAML, so that what differs between customers is expressed in the graph and its configuration:
 
 | Step | Responsible for |
 |---|---|
