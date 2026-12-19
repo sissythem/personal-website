@@ -49,7 +49,7 @@ The graph and its configuration describe what a workflow does, and where a step 
 
 ### Secrets and data kept with the customer
 
-Dedicated workers would achieve little if they shared credentials. Each customer's credentials are therefore available only to that customer's workers, instead of being fetched from a central service that holds them all, and they are removed from anything a step logs. Customer data follows the same principle. A durable workflow engine records the inputs and outputs of every step in its history, which would make the history a place where data accumulates without anyone deciding that it should. Steps therefore exchange data through short-lived storage scoped to the customer, and only references pass through the workflow, at the cost of an extra read for every piece of data a step needs.
+Dedicated workers would achieve little if credentials and data still crossed between customers. Each customer's credentials are therefore available only where that customer's work runs, and its data stays in storage scoped to it, while the orchestration that coordinates every customer sees references to that data rather than the data itself. Keeping everything in one place would be simpler to build and to inspect, yet a single mistake could then expose every customer at once. The cost is more infrastructure to provision for each new customer.
 
 ## Browser sessions without session affinity
 
