@@ -20,7 +20,7 @@ export const consulting = false;
 
 export const hero = {
   eyebrow: "AI agents and distributed systems · Athens, Greece",
-  headline: "I build the platforms that let AI agents do real work in production.",
+  headline: "I build the platforms that let AI agents do real work in production",
   pitch:
     "Over ten years of backend and platform engineering in startups. Today I design agentic workflow systems where AI agents and human experts automate back-office work in regulated industries such as insurance and healthcare, and the tooling that makes coding agents reliable for engineering teams.",
   availability: "Open to consulting, advisory and fractional staff engineer work.",
