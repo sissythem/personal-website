@@ -8,6 +8,7 @@ import Base from "@/layouts/Base.astro";
 import { formatDay, isoDay } from "@/lib/dates";
 import { OG_HEIGHT, OG_WIDTH } from "@/lib/og-image";
 import { getPosts, readingMinutes, type Post } from "@/lib/posts";
+import { blogPostingLd } from "@/lib/structured-data";
 
 export async function getStaticPaths() {
   // Declared here because Astro runs getStaticPaths in isolation from the rest of the frontmatter.
@@ -36,9 +37,11 @@ if (cover && (cover.width < OG_WIDTH || cover.height < OG_HEIGHT)) {
 const previewImage = cover
   ? (await getImage({ src: cover, width: OG_WIDTH, height: OG_HEIGHT, fit: "cover", format: "jpg" })).src
   : `/writing/${post.id}/og.png`;
+const site = Astro.site!;
+const jsonLd = [blogPostingLd(post, site, new URL(Astro.url.pathname, site), new URL(previewImage, site))];
 ---
 
-<Base title={title} description={seoDescription ?? description} section="writing" image={previewImage} publishedTime={pubDate}>
+<Base title={title} description={seoDescription ?? description} section="writing" image={previewImage} publishedTime={pubDate} jsonLd={jsonLd}>
   <article class="article">
     <nav class="crumb" aria-label="Breadcrumb">
       <a href="/">Home</a> › <a href="/writing/">Writing</a> › <span aria-current="page">{title}</span>

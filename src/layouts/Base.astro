@@ -6,6 +6,7 @@ import SiteNav from "@/components/SiteNav.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import { profile } from "@/data/profile";
 import { OG_HEIGHT, OG_WIDTH } from "@/lib/og-image";
+import { serializeJsonLd, type JsonLd } from "@/lib/structured-data";
 
 export type Section = "home" | "about" | "writing";
 
@@ -19,12 +20,14 @@ interface Props {
   publishedTime?: Date;
   /** Keep the page out of search results (the 404 page). */
   noindex?: boolean;
+  /** schema.org blocks for search engines. */
+  jsonLd?: JsonLd[];
 }
 
 /** Search results cut titles longer than this, so long titles drop the name suffix. */
 const SEARCH_TITLE_MAX = 60;
 
-const { title, description = profile.tagline, section = "home", image = "/og.png", publishedTime, noindex = false } = Astro.props;
+const { title, description = profile.tagline, section = "home", image = "/og.png", publishedTime, noindex = false, jsonLd = [] } = Astro.props;
 const pageTitle = !title
   ? `${profile.name} · ${profile.headline}`
   : `${title} · ${profile.name}`.length <= SEARCH_TITLE_MAX
@@ -62,6 +65,7 @@ const isArticle = section === "writing" && Boolean(publishedTime);
     {isArticle && <meta property="article:author" content={profile.name} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={imageUrl} />
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={serializeJsonLd(data)} />)}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
