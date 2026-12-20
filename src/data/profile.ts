@@ -73,6 +73,18 @@ export const projects: readonly Project[] = [
       { label: "Article", url: "/writing/second-brain-in-compartments/" },
     ],
   },
+  {
+    name: "taintguard",
+    url: "https://github.com/sissythem/taintguard",
+    language: "TypeScript",
+    licence: "Apache-2.0",
+    summary:
+      "Stops untrusted data from steering an AI agent's tool calls. An MCP proxy checks every call against a policy: a value from an email or a web page reaches a sensitive argument, such as an email's recipient, only when its origin is proven trusted or the person approves that one call.",
+    links: [
+      { label: "Policy", url: "https://github.com/sissythem/taintguard/blob/main/docs/policy.md" },
+      { label: "Approvals", url: "https://github.com/sissythem/taintguard/blob/main/docs/approvals.md" },
+    ],
+  },
 ];
 
 export const publications: readonly Publication[] = [
