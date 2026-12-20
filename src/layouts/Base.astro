@@ -17,10 +17,19 @@ interface Props {
   image?: string;
   /** Set on articles so link previews show the date and author. */
   publishedTime?: Date;
+  /** Keep the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
 
-const { title, description = profile.tagline, section = "home", image = "/og.png", publishedTime } = Astro.props;
-const pageTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.headline}`;
+/** Search results cut titles longer than this, so long titles drop the name suffix. */
+const SEARCH_TITLE_MAX = 60;
+
+const { title, description = profile.tagline, section = "home", image = "/og.png", publishedTime, noindex = false } = Astro.props;
+const pageTitle = !title
+  ? `${profile.name} · ${profile.headline}`
+  : `${title} · ${profile.name}`.length <= SEARCH_TITLE_MAX
+    ? `${title} · ${profile.name}`
+    : title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 const isArticle = section === "writing" && Boolean(publishedTime);
@@ -34,11 +43,13 @@ const isArticle = section === "writing" && Boolean(publishedTime);
     <meta name="theme-color" content="#121214" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${profile.name} · Writing`} href="/rss.xml" />
     <meta name="author" content={profile.name} />
     <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content="en_GB" />
     <meta property="og:title" content={title ?? pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={isArticle ? "article" : "website"} />

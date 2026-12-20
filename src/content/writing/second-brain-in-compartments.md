@@ -1,6 +1,7 @@
 ---
 title: A second brain for Claude Code, kept in compartments
 description: Claude Code starts every session knowing nothing about the last one. brain-kit gives each part of my work its own notes vault, its own profile and its own rules about what may move between them.
+seoDescription: "Claude Code forgets every session. brain-kit gives each part of my work its own notes vault, its own profile and its own rules about what may move between them."
 pubDate: 2026-12-14
 tags: [ai-agents, claude-code, knowledge-management, go]
 draft: false
