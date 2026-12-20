@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="627" viewBox="0 0 1200 627" font-family="Inter">
+  <!-- Cover for "The tooling around a workflow platform, for engineers and coding agents". Render with docs/covers/README.md. -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2dd4bf"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="627" fill="#121214"/>
+  <rect width="1200" height="8" fill="#a78bfa"/>
+
+  <!-- Two users of the same tool -->
+  <rect x="64" y="72" width="230" height="76" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+  <text x="179" y="106" font-size="22" font-weight="700" text-anchor="middle" fill="#ececf1">engineer</text>
+  <text x="179" y="132" font-size="15" text-anchor="middle" fill="#9a9aa6">reads the output</text>
+
+  <rect x="64" y="172" width="230" height="76" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+  <text x="179" y="206" font-size="22" font-weight="700" text-anchor="middle" fill="#ececf1">coding agent</text>
+  <text x="179" y="232" font-size="15" text-anchor="middle" fill="#9a9aa6">parses the output</text>
+
+  <!-- The CLI -->
+  <rect x="380" y="110" width="230" height="100" rx="14" fill="#1b1b1f" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="495" y="152" font-size="26" font-weight="700" text-anchor="middle" fill="#ececf1">one CLI</text>
+  <text x="495" y="182" font-size="15" text-anchor="middle" fill="#9a9aa6">same commands for both</text>
+
+  <path d="M298 110 L374 145" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M298 210 L374 175" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- What it reaches -->
+  <rect x="700" y="48" width="436" height="68" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+  <text x="724" y="80" font-size="20" font-weight="700" fill="#ececf1">local stack</text>
+  <text x="724" y="104" font-size="15" fill="#9a9aa6">same queues, stores and secrets as deployed</text>
+
+  <rect x="700" y="126" width="436" height="68" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+  <text x="724" y="158" font-size="20" font-weight="700" fill="#ececf1">operations as workflows</text>
+  <text x="724" y="182" font-size="15" fill="#9a9aa6">one credential, dry runs, safe to repeat</text>
+
+  <rect x="700" y="204" width="436" height="68" rx="14" fill="#1b1b1f" stroke="#a78bfa" stroke-width="2"/>
+  <text x="724" y="236" font-size="20" font-weight="700" fill="#ececf1">evidence in files</text>
+  <text x="724" y="260" font-size="15" fill="#9a9aa6">history, logs, trace and route in one directory</text>
+
+  <path d="M614 145 L694 84" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M614 160 L694 160" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M614 175 L694 236" stroke="#2dd4bf" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- What makes it usable by an agent -->
+  <line x1="64" y1="356" x2="1136" y2="356" stroke="#2a2a31" stroke-width="2"/>
+  <g font-size="20" fill="#ececf1">
+    <circle cx="76" cy="402" r="7" fill="#2dd4bf"/><text x="96" y="409">JSON output, and a trigger that waits for the result</text>
+    <circle cx="76" cy="448" r="7" fill="#2dd4bf"/><text x="96" y="455">a debugger attached to workflow code inside the worker</text>
+    <circle cx="76" cy="494" r="7" fill="#2dd4bf"/><text x="96" y="501">a model stub that answers to the schema of each request</text>
+  </g>
+
+  <text x="64" y="566" font-size="19" fill="#9a9aa6">If a step needs an engineer's console or credentials, the agent has to wait for the engineer.</text>
+</svg>

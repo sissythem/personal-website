@@ -2,9 +2,11 @@
 title: The tooling around a workflow platform, for engineers and coding agents
 description: A workflow platform is only as fast to build on as the tools for running, testing and repairing work on it. This is the design of the developer and operator tooling around my workflow platform, built so that a coding agent can use it as well as an engineer.
 seoDescription: "Developer and operator tooling for a workflow platform, built for engineers and coding agents: local runs that match production, JSON output, safe repair."
-pubDate: 2026-12-21
+pubDate: 2026-12-20
 tags: [ai-agents, temporal, developer-tooling, python]
-draft: true
+draft: false
+cover: ../../assets/covers/workflow-platform-tooling.png
+coverAlt: "An engineer and a coding agent both use one CLI with the same commands. The CLI starts a local stack with the same queues, stores and secrets as a deployed environment, runs operations as workflows with one credential, dry runs and actions that are safe to repeat, and collects the evidence of a task into files. Beneath, three features that make the tooling usable by an agent: JSON output and a trigger that waits for the result, a debugger attached to workflow code inside the worker, and a model stub that answers to the schema of each request."
 ---
 
 My [previous post](/writing/orchestrating-ai-agents-across-customers) described a workflow platform that runs AI agents for many customers, and it said little about what it takes to build a workflow on it. Without tooling, running one workflow on a laptop means signing in to the cloud account and the image registry, building base images, cloning a set of test sites and starting the stack by hand, after which the workflow is started through a module path that is hard to remember. Each workflow runs as a subprocess inside a worker container, and without a way to attach a debugger to it, a failing step is diagnosed with print statements spread across several containers.
