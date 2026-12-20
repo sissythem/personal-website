@@ -6,9 +6,11 @@ import Publications from "@/components/Publications.astro";
 import { profile } from "@/data/profile";
 import Base from "@/layouts/Base.astro";
 import "@/styles/home.css";
+
+const description = `${profile.name}, ${profile.role} in ${profile.location}: experience, education and publications in AI agents and distributed systems.`;
 ---
 
-<Base title="About" description={profile.tagline} section="about">
+<Base title="About" description={description} section="about">
   <div class="wrap">
     <About />
     <Experience />

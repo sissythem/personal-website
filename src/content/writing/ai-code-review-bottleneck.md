@@ -1,6 +1,7 @@
 ---
 title: Code review is the new bottleneck
 description: Coding agents made writing code cheap, so the time moved to reviewing it. This is the tiered AI review I designed so that people only read the merge requests that need them.
+seoDescription: "Coding agents made writing code cheap, so the time moved to review. The tiered AI review I designed so people only read the merge requests that need them."
 pubDate: 2026-11-22
 tags: [code-review, ai-agents, ci-cd]
 draft: false

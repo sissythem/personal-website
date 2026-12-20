@@ -1,6 +1,7 @@
 ---
 title: Orchestrating AI agents for many customers on one platform
 description: Most of the work in putting AI agents into production for several customers lies outside the model. This is the design of a workflow platform that isolates each customer's execution, shares browser logins between workers and queues access to systems that can serve only one caller at a time.
+seoDescription: "The design of a workflow platform that runs AI agents for many customers: isolated execution, shared browser logins and queued access to single-caller systems."
 pubDate: 2026-12-19
 tags: [ai-agents, temporal, distributed-systems, python]
 draft: false

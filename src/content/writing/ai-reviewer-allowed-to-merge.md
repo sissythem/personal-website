@@ -1,6 +1,7 @@
 ---
 title: Building an AI reviewer that is allowed to merge
 description: tiered-review is the open source GitHub version of my tiered AI code review. This is how it is built so that the model only proposes findings, while plain code decides what happens to them.
+seoDescription: "How tiered-review, my open source AI code review for GitHub, is built: the model only proposes findings, and plain code decides what happens to them."
 pubDate: 2026-12-06
 tags: [code-review, ai-agents, security, python]
 draft: false

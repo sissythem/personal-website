@@ -1,6 +1,7 @@
 ---
 title: Reusable GitLab CI across many repositories
 description: Shared CI templates included from main broke every repository at once. Moving them to versioned CI/CD catalog components, with the logic in a tested CLI, fixed most of it.
+seoDescription: "Shared CI templates included from main broke every repository at once. Versioned CI/CD catalog components, with the logic in a tested CLI, fixed most of it."
 pubDate: 2026-11-16
 tags: [gitlab, ci-cd, python]
 draft: false
