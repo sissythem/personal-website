@@ -85,6 +85,17 @@ export const projects: readonly Project[] = [
       { label: "Approvals", url: "https://github.com/sissythem/taintguard/blob/main/docs/approvals.md" },
     ],
   },
+  {
+    name: "exposure-check",
+    url: "https://github.com/sissythem/exposure-check",
+    language: "Python",
+    licence: "Apache-2.0",
+    summary:
+      "In early development. A command-line check to run before publishing a story, which will list what in its files and draft could identify a source: GPS positions, author names in tracked changes, and details that narrow a source down to a few people. It runs entirely on your machine.",
+    links: [
+      { label: "Design", url: "https://github.com/sissythem/exposure-check/blob/main/design/overview.md" },
+    ],
+  },
 ];
 
 export const publications: readonly Publication[] = [
