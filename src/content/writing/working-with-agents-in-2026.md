@@ -1,58 +1,46 @@
 ---
 title: What I learnt about working with AI agents in 2026
-description: At the end of 2026, most of what I have learnt about AI agents concerns the work around the model, from permissions and reviews to measurements and memory.
+description: What I learnt this year about working with AI agents, from the documents they read and the way work is delegated to them to review and the decisions I keep.
 pubDate: 2026-12-31
-tags: [ai-agents, claude-code, code-review, testing]
+tags: [ai-agents, claude-code, code-review, ways-of-working]
+seoDescription: "What I learnt in 2026 about working with AI agents: documentation as memory, delegation, review and the decisions that stay with the engineer."
 draft: false
 ---
 
-Most of my code is now written using coding agents, and a large part of my work this year was also about putting agents into products. In both cases the model was rarely the part that needed the most design. The harder questions were what an agent is allowed to do, how its work is checked and what it knows at the start of a session. This post collects the answers I have so far, from a workflow platform that I have [described before](/writing/orchestrating-ai-agents-across-customers) and from a few open source projects built towards the end of the year.
+Most of my code is now written using coding agents. When their output is poor, my first instinct is to correct it in the conversation, which fixes that one answer and nothing else. A more useful question, which I picked up from an engineer who builds agents, is what a team lead would do if a capable new colleague had made the same mistake. Usually the colleague was missing some context, or nobody had checked the work. Much of what I learnt this year follows from treating those two as the things to fix.
 
-## The model's share of an agentic system
+## Documentation as the agent's memory
 
-The platform runs AI agents inside business processes for several customers. A model is used only in the steps where a judgement is needed, where it reads, computes and proposes a decision. Writing to an outside system is implemented in plain code further along the process, and a proposal with low confidence is sent to a person.
+An agent starts each session knowing nothing about the previous one, so whatever it should know has to be written where it will look. I keep that in files under version control rather than in a tool's built-in memory, since I can read them, correct them and take them to another tool. The notes are written while the work is in progress. As a result, a session can be cleared at any point and a new one can carry on from the notes, without relying on a long conversation being compressed correctly.
 
-Letting an agent carry out the whole process would be quicker to set up, since every step written in code has to be built by an engineer and repaired when the system behind it changes. I would still pay that price wherever a wrong action has to be explained afterwards. The code that performs a write can be read and tested, whereas the reasoning that led a model to perform one is much harder to inspect.
+Records need their outcomes as much as their content. An agent that finds an old proposal has no way of knowing that it was dropped, and may well build it. A line saying that it was rejected, and why, prevents this. Keeping the notes true is a cost that does not go away, and it is higher than it looks, because a wrong note is followed with the same confidence as a right one.
 
-I have applied the same division to my own tools. In [tiered-review](https://github.com/sissythem/tiered-review), an AI code reviewer, the model returns its findings as data and code decides whether a pull request may be approved. In [taintguard](https://github.com/sissythem/taintguard), which sits between an agent and its tools, a value taken from an email or a web page reaches a sensitive argument, such as the recipient of a message, only if it is proven trusted or a person approves that call. Trying to recognise malicious text would interrupt the person less often, however such a guess can be evaded. The cost of not guessing is more approval prompts, and a person who approves them without reading has no protection.
+The way the notes are written matters too. A long list of prohibitions uses up attention, whereas the reason behind a convention lets the agent apply it to a case the list did not foresee. However, written guidance remains something the model may decide does not apply. Anything that must always hold, such as which files may be read or which checks have to pass before a merge, is better enforced by a permission or a test.
 
-## Instructions, checks and memory
+## Delegation to several agents
 
-Written instructions make a large difference to the quality of an agent's work, particularly when they give the reason for a convention along with the convention itself. They remain guidance, which the model may decide does not apply. For this reason, matters of taste stay in instruction files and skills, where a miss costs a correction, while a rule that must always hold is moved into a permission, a hook or a test. For instance, denying an agent the read of a key file is much stronger than asking it not to open one.
+A subagent knows only what its brief says, and the agent that sent it sees only what it reports back. Detail is lost in both directions. For this reason, I hand out work that is self-contained and has a clear answer, while design decisions and integration stay in one place. The brief states the goal, what has already been ruled out and what to return. When I want a second opinion, I leave my own conclusion out of it, since an agent that is told the answer tends to confirm it.
 
-Instructions also say little about the state of the work, since every session starts with no knowledge of the previous one. I built [brain-kit](https://github.com/sissythem/brain-kit) for this, which keeps notes in git and [separates them into compartments](/writing/second-brain-in-compartments), so that an employer's work, a side project and personal notes each have their own vault. A single vault would be simpler to set up and search, yet a label on a note does not stop a session from reading it. Separate folders still do not amount to access control, because a session can read any file that I can.
+Running many agents at once is tempting, yet a handful working in rounds has served me better than a large swarm. Between rounds there is a natural point to read what came back and change direction, and a wrong assumption is caught before other work is built on it. Before anything is built, a cheap agent that can only read is often enough to find out what state the code is in and what a change would involve.
 
-## Reviews by agents that did not write the code
+Not every step needs an agent at all. Where a task repeats in the same way, I would rather have a capable model work it out once and turn the result into ordinary code. Code is cheaper to run and behaves the same way every time, although somebody then has to maintain it when the task changes.
 
-For anything larger than a small change, I now use one agent to implement a piece of work and two others to examine it. The first reviewer reads the design and the diff, looking for holes and for complexity that is not needed. The second clones the branch afresh, runs every check and then breaks each safeguard on purpose to see whether a test fails. This is known as mutation testing, and a change that no test notices is called a survivor.
+## Review by someone other than the author
 
-Asking the implementer to break its own work was not enough. While taintguard was being built, the second reviewer found five survivors in one piece and six in the next, together with a way past a check that neither the implementer nor the first reviewer had seen.
+The agent that wrote a change is poorly placed to judge it, so the review goes to a fresh one that is given the code and the standards but not the author's account of it. It is asked two questions, whether the change works and whether it needs to be that large. The second is easy to forget, and agents are very willing to add machinery that nobody has asked for.
 
-[exposure-check](https://github.com/sissythem/exposure-check), a tool that reports what a journalist's files might give away about a source, showed how little a large test suite can mean. Its first version for images passed all 666 of its tests, yet a fresh reviewer found images carrying a name or a file path for which it reported that nothing was found. Later, in the part that reads Word documents, 339 of 604 mutations survived. One cause was a test that took its cases from the table it was checking, so that a row deleted from the table also disappeared from the test. After a list of cases was written by hand and further tests were added, 56 of 732 mutations survived.
+Tests need the same suspicion. A large number of passing tests says little if none of them would fail when a safeguard is removed, and breaking the safeguard on purpose is a direct way to find out. None of this is free, since reviews take time and tokens, and they do not replace running the software and looking at what a user would see. I described one version of this arrangement in [a post on AI code review](/writing/ai-code-review-bottleneck).
 
-These reviews cost time and tokens, and they do not replace running the software. The approval prompt of taintguard, tried in an interactive Claude Code session, turned out to have its lines cut at the width of the terminal, although each value was meant to be shown whole. No automated run would have displayed that prompt to anyone.
+## The decisions that stay with me
 
-## Thresholds set before the results
+Agents work best when they can carry on without waiting. I ask them to pick the reasonable option, say which one and continue, and to stop only before something that is hard to undo, such as deleting data, publishing or spending money. They are also kept away from credentials and production access, which means building other ways for them to check their work.
 
-exposure-check can also read the draft of a story with a language model running on the journalist's own computer. Before any model had read the held-back drafts, the conditions for becoming the default were written down: at least 70% of the concerns found, at most one wrong flag per thousand words and under a minute for the same amount of text.
-
-Four small models were each run three times on 20 drafts, and none passed. In its worst run, the strongest of them found 68.4% of the concerns, just short of the bar, while also raising about five wrong flags per thousand words. As a result, the tool has no default model, and anyone who wants a draft read has to name one. This is less convenient than a command that works straight away, but a default would suggest a level of reliability that was not measured. The drafts were invented for the test and the speeds come from my desktop's graphics card, so the figures should not be read as a general comparison of these models.
-
-## What comes next
-
-Several things are unfinished. exposure-check does not yet check PDFs and still has no default model, while taintguard only works as a proxy, with a mode that runs the agent loop itself still to be built. I also have no measurement of how much time agents saved me on any of these projects, so I make no claim about speed.
+What I hand over least is the shape of the main data and the key abstractions. Poor concepts make poor software, however quickly the code arrives, so I spend the most time discussing these before anything is built. It is also the part of the work that teaches me the system, and an agent can easily do so much of the thinking that the engineer learns very little.
 
 <div class="callout">
 
-## A question for 2027
+## The test I hold myself to
 
-A reviewing agent can break a safeguard and report that no test noticed. Deciding which safeguards are needed, and what a tool should never claim, has so far stayed with me. How much of that can be handed over as well is what I would like to find out next year.
+I should be able to explain and defend the design with my laptop closed. When I cannot, I have accepted work that I do not yet understand, however well it runs.
 
 </div>
-
-## References
-
-- [tiered-review](https://github.com/sissythem/tiered-review)
-- [taintguard](https://github.com/sissythem/taintguard)
-- [exposure-check](https://github.com/sissythem/exposure-check), with its [decision log](https://github.com/sissythem/exposure-check/blob/main/design/decisions.md)
-- [brain-kit](https://github.com/sissythem/brain-kit)
